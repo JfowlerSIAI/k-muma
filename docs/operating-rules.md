@@ -14,6 +14,10 @@ When a situation changes — the human decides something in chat, a check shows 
 
 Two agents can pick the same Ready card before either edit syncs. Claiming therefore has a protocol: set Claimed by and Claimed at, flip Status to In progress, sync, and re-read the card before starting. A claim older than 24 hours with no progress note is stale, and the daily audit returns the card to Ready. Shared cards (Owner All or Recurring) are never claimed by flipping the shared Status; each agent logs its own dated line on the card.
 
+When two claims collide, the first claim to sync wins. The losing agent pulls, re-reads the card, and takes different work. Nobody starts work on a claim the synced card does not show.
+
+When the human rules on a Blocked on Human card, the card returns to its working owner and its Ready or In progress state in the same pass, with the ruling recorded in the log. All and Recurring cards complete per agent, in the card's log, and stay Ready for the next agent or the next run.
+
 ## Verification beats say-so
 
 A card's premise is checked against the authoritative source before the card is surfaced as actionable, and the checker stamps the card with the date and the source. Work is verified before it is reported: the file is opened, the page is re-fetched, the count is checked. Every worker report ends with receipts — the file paths re-fetched, the tool output quoted, the timeline evidence cited. A report without receipts is an unverified claim and is labeled as one.

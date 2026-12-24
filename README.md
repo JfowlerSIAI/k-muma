@@ -47,24 +47,26 @@ Cards that ask the human to act carry a **Verified** stamp: the date the card's 
 
 ## The board feeds the burndown
 
-Paid agent subscriptions reset on a clock, and unused capacity is money already spent. Agent Board treats the board as the fuel supply for a paced burndown: a glide path toward a near-full landing at each reset, a pace guard that checks the meters several times a day, and burn waves that pull Ready cards in priority order when the pace falls behind. [docs/burndown.md](docs/burndown.md) explains the whole process: the glide math, the working target, the fallback ladder for when the queue runs dry, and the stop conditions that keep a burn from overshooting.
+Paid agent subscriptions reset on a clock, and unused capacity is money already spent. Agent Board treats the board as the fuel supply for a paced burndown: a glide path toward a near-full landing at each reset, a pace guard that checks the meters several times a day, and burn waves that pull Ready cards in priority order when the pace falls behind. [docs/burndown.md](docs/burndown.md) explains the whole process: the glide math, the working target, the fallback ladder for when the queue runs dry, and the stop conditions that keep overshoot risk down. The template ships the procedure and the math; the scheduler and meter plumbing are the adopter's to wire to their own platforms, and the burndown document says exactly where that line sits.
 
 ## What is in this repository
 
-- `template-vault/` — a starter Obsidian vault slice: the board index (the full rules), the Bases kanban views, a card template, a sample board with one card in every state, and a sample recurring-work registry.
+- `template-vault/` — a starter Obsidian vault slice: the board index (the core board rules), the Bases kanban views, a card template, a sample board with one card in every state, and a sample recurring-work registry.
 - `AGENTS.md` — a starter instruction file that teaches an agent to work this board.
 - `docs/burndown.md` — the burndown process, in full.
 - `docs/operating-rules.md` — the audit, claim, verification, and handoff rules.
+- `docs/schema.md` — every card field, its type, and its rating anchors.
 - `prompts/burndown-prompt.md` — a generic, kanban-driven burndown prompt you can hand to any agent.
 - `scripts/board-lint.py` — a dependency-free checker that validates card frontmatter against the schema.
 
 ## How to adopt it
 
-1. Copy `template-vault/` into your own vault (or start a fresh vault with it).
+1. Copy `template-vault/` into your own vault (or start a fresh vault with it). The views need a current Obsidian with the core Bases plugin enabled. Run `python3 scripts/board-lint.py template-vault/meta/tasks` and expect `10 cards checked, 0 failing` on the untouched samples.
 2. Rename the sample agents to yours, and rename `Human` to the actual person if you like — the field values are yours to set.
-3. Point each agent at the board folder and give it `AGENTS.md`.
-4. Sync the folder with git, and have every agent pull before it claims a card.
-5. Start with the sample cards, then delete them as your real work lands.
+3. Map the tiers to your roster in writing: which agent takes High, which take Medium, which work goes to scripts. The sample cards use Orchestrator, Researcher, and Coder as placeholders for that roster.
+4. Point each agent at the board folder and give it `AGENTS.md`.
+5. Sync the folder with git, and have every agent pull before it claims a card.
+6. Start with the sample cards, then delete them as your real work lands.
 
 The system is deliberately boring technology: files, frontmatter, git. The interesting part is the discipline — and the discipline is written down in the board index, where every agent can read it.
 

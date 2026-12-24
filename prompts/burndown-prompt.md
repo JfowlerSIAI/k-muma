@@ -16,11 +16,11 @@ You are running a burndown wave against a shared kanban board.
 
 **How to work a card.**
 
-- Claim before you work: set Claimed by and Claimed at, flip Status to In progress, sync, and re-read the card before starting.
+- Claim before you work: set Claimed by and Claimed at, flip Status to In progress, sync, and re-read the card before starting. Exception: cards owned by All or Recurring are never claimed by flipping the shared Status; log your dated line on the card instead.
 - If a card says Ready but is actually waiting on something, reclassify it to its true status in the same pass and move on.
 - Run parallel sub-waves where cards are independent; never let two workers edit the same file.
 - Land every state change on the card in the same pass: frontmatter, a dated log line, and the result with its receipts (paths re-fetched, output quoted, counts checked). Your say-so does not close a card; the evidence on the card does.
-- Work that needs the human becomes a Blocked on Human card with the exact decision named. Batch human decisions; do not ping per card.
+- Work that waits on the human's decision becomes a Blocked on Human card with the exact decision named. Work the human must perform themself becomes a Human to do card. The two statuses are different lanes; keep them separate. Batch human decisions; do not ping per card.
 
 **Stop conditions.** Stop when the first of these fires, and report which one fired:
 

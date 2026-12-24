@@ -30,7 +30,7 @@ Who can take a card lives in the **Owner** field, never in Status. Owner is a li
 
 Claiming a card sets **Claimed by** and **Claimed at** (date and time) and flips Status to In progress, and the claimer rechecks the synced card before starting work, because two agents can pick the same Ready card before either edit syncs. A claim older than 24 hours with no progress note on the card is stale, and the daily audit returns the card to Ready. All and Recurring cards are claimed per agent in the card's log, never by flipping the shared Status.
 
-**Effort** sizes the scope of the work as S, M, L, or XL. **Intelligence** rates the judgment the work demands as High, Medium, or Low. A new card carries both fields when they are known, and a card leaves a field absent rather than carrying a guessed rating.
+**Effort** sizes the scope of the work as S, M, L, or XL. **Intelligence** rates the judgment the work demands as High, Medium, or Low. A new card carries both fields when they are known, and a card leaves a field blank rather than carrying a guessed rating.
 
 ## Tasks are assigned by intelligence tier, not by personality
 
@@ -42,9 +42,13 @@ Routing follows the intelligence tier first and the named owner second, because 
 
 Suitability is more than intelligence: context access, tools, verifiability, latency, and which usage window has room all count.
 
+When two agents claim the same card, the first claim to sync wins. The second agent pulls, re-reads the card, sees the earlier claim, and picks different work; it never starts on a claim it has not seen accepted in the synced card. A rejected push is resolved the same way: pull, re-read, and let the synced card decide.
+
 ## Agents hand work off on the card itself
 
 Before claiming or resuming work, an agent checks the latest synced repository, because the current card, related project notes, and recent commits take precedence over any agent's remembered state. The claim, the exact next step, and the results or blockers go on the relevant card, with links to the evidence.
+
+The daily audit, the recurring-work registry, and the burndown procedure are part of this system and live in the project documentation (`docs/operating-rules.md` and `docs/burndown.md` in the template repository). This index states the board rules where agents work; those documents carry the full procedures.
 
 ## Cards for the human link the thing they must act on at the top
 

@@ -24,7 +24,7 @@ Every pace report states the same five numbers, in the same order:
 4. **Pace** — the recent burn rate, usually measured over the last 24 hours.
 5. **Projected landing** — used + (pace x time remaining), the number that decides whether to burn or to cool off.
 
-A worked example: a 7-day window, target landing 97%, so the glide slope is about 13.9 points per day. On day 3 the glide is about 42%. If the meter reads 30%, the cycle is 12 points behind glide and projects to land near 55–60% at the recent pace — burn. If the meter reads 55%, the cycle is ahead and projects past 100% — stop, no matter how much attractive work is sitting in the queue.
+A worked example: a 7-day window, target landing 97%, so the glide slope is about 13.9 points per day. On day 3 the glide is about 42%. If the meter reads 30% and the recent pace is 8 points per day, the projection is 30 + (8 x 4 days remaining) = 62% — the cycle is 12 points behind glide and projecting far under the landing, so burn. If the meter reads 55%, the cycle is ahead and projects past 100% — stop, no matter how much attractive work is sitting in the queue.
 
 ## The working target holds headroom until late in the cycle
 
@@ -38,11 +38,11 @@ Near the end of the cycle the headroom is released and waves size to the real ga
 
 ## The pace guard checks the meters on a schedule
 
-A small scheduled job — the **pace guard** — reads the usage meters several times a day (ours runs roughly every few hours, plus a morning and evening report) and applies a fixed decision procedure:
+A small scheduled job — the **pace guard** — reads the usage meters several times a day and applies a fixed decision procedure. (Configuration example from the author's operation: a check roughly every few hours, plus a morning and evening report. The pattern is the schedule's existence, not its exact hours.) The procedure:
 
 1. Read every meter the operation depends on: each agent platform's window, each sub-window, and any overage bucket.
 2. Compute used, glide, working target, pace, and projected landing for each.
-3. **If usage is at or above the working target, or the projection is at or above ~85%, stop.** Report the numbers and launch nothing. Burning from ahead of glide is how cycles blow through the cap.
+3. **If usage is at or above the working target, or the projection is at or above ~85%, launch nothing.** The 85% figure is a launch gate for the early and middle cycle: a cycle already projecting to land at 85% or better does not need a wave, and burning from ahead of glide is how cycles blow through the cap. Late in the cycle the gate gives way to the landing target itself: waves size to the remaining gap to ~97%, and the working target's headroom is released (see above). Report the numbers either way.
 4. **If usage is behind the working target and the projection is low, launch a burn wave** sized to the gap (see below).
 5. Report the verdict in one line: the numbers and what was launched, or the numbers and why nothing was.
 
@@ -63,19 +63,19 @@ A burn wave is a batch of work launched to close a measured gap. Waves are sized
 1. **Ready cards first**, in Priority order, for the agent the wave runs on.
 2. **Cards are claimed before they are worked** — Claimed by, Claimed at, Status to In progress, and the synced card re-read before starting.
 3. **Pseudo-ready cards are reclassified in the same pass.** A card that says Ready but is actually waiting on something gets its true status during the wave, not a shrug.
-4. **Parallel sub-waves run where the work allows it**, each on its own card or its own branch of a card, so two workers never edit the same thing.
+4. **Parallel sub-waves run where the work allows it**, each on its own card, or on its own git branch or worktree when the work is code. A branch is a separate checkout of the work, never two workers editing the same file at the same time.
 5. **The wave reports the stop condition that fired** — target reached, queue exhausted, a rung of the fallback ladder exhausted, or a stop rule hit. "We did some work" is not a report; the numbers and the stop condition are the report.
 
 ## A dry queue triggers the fallback ladder, never a stop
 
 The most common burn failure is a gated or empty queue treated as a reason to idle. A gated queue means the ladder, never a stop. The rungs, in order:
 
-1. **Shared or cooperative work.** Capacity that would expire can serve a shared queue — in our house, a token co-op where several people's agents work each other's approved projects under strict rules (clean clones, tests before a pull request, never merging your own work, links logged). Any equivalent shared backlog serves the same purpose.
-2. **Evergreen refill.** Standing work that is always useful and never urgent: reference menus and calendars prepared a season ahead, contested questions researched to a verdict, link and graph repair in the knowledge base, index and metadata cleanup.
+1. **Shared or cooperative work.** Capacity that would expire can serve a shared queue. One example, from the author's operation: a token co-op where several people's agents work each other's approved projects under strict rules (clean clones, tests before a pull request, never merging your own work, links logged). Any equivalent shared backlog serves the same purpose.
+2. **Evergreen refill.** Standing work that is always useful and never urgent. Examples from the author's operation: reference material prepared a season ahead, contested questions researched to a verdict, link and graph repair in the knowledge base, index and metadata cleanup. Every operation has its own evergreen list; the registry card is where it lives.
 3. **Prepared-ahead work.** Work whose final step is gated can still be drafted up to the gate: drafts, research dossiers, record-request letters, plans, and designs that will be pushable the moment the gate opens. Blocked at the last step means prepare everything before the last step, never idle.
 4. **Standing project prep.** The next steps written on each project's own planning page, worked in the project's priority order.
 
-A run that ends below target while any rung still has workable material is a **failed run**, and the report names the rungs checked. The only true stops are: the target landing is reached, the meter hits 100% or paid overage would begin (stop outright), or the reset is close enough (under ~45 minutes) that a new wave cannot land cleanly.
+A run that ends below target while any rung still has workable material is a **failed run**, and the report names the rungs checked. The only true stops are: the target landing is reached, the meter hits 100% or paid overage would begin (stop outright), the reset is close enough (under ~45 minutes) that a new wave cannot land cleanly, or the queue and every rung of the fallback ladder are genuinely exhausted, with each rung named in the report.
 
 ## Burn work respects the same board rules as all work
 
@@ -85,6 +85,10 @@ Burn waves are where boards go to die, because volume tempts agents to cut corne
 - Results are verified before a card closes — the artifact opened, the page re-fetched, the count checked. A worker's say-so never closes anything.
 - Work that needs the human becomes a Blocked on Human card with the exact decision named, batched with the other open decisions instead of dripped out one ping at a time.
 - Frontier capacity is spent by tier: Low work never burns a frontier model, High work is never handed to a script to save money, and a wave that routes against the tiers has failed even if the meter moved.
+
+## The pace guard is a pattern, and the adopter supplies the plumbing
+
+This template ships the procedure, the math, and the prompt. It does not ship a scheduler, a meter reader, or a wave launcher, because those depend on the adopter's platforms: each subscription exposes its usage differently, and each agent runtime schedules differently. An adopter implements three small pieces against this document: a meter read that costs no model usage, a scheduled check that applies the decision procedure, and a way to hand the burndown prompt to an agent. Everything above the plumbing is platform-independent.
 
 ## The burndown prompt is generic and kanban-driven
 
