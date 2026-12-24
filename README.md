@@ -72,4 +72,4 @@ The system is deliberately boring technology: files, frontmatter, git. The inter
 
 ## License
 
-License pending the author's final choice at publication; MIT is the intended license.
+This template is released into the public domain under [The Unlicense](https://unlicense.org). See `LICENSE`. Take it, fork it, sell it, rename it; no attribution is required.
