@@ -9,7 +9,7 @@ This file teaches an agent to work the shared kanban board in `meta/tasks/`. The
 
 ## Claiming and working
 
-- Claim before you work: set **Claimed by** and **Claimed at**, flip **Status** to In progress, push, and re-read the card before starting.
+- Claim before you work: set **Claimed by** and **Claimed at**, flip **Status** to In progress, push, and re-read the card before starting. Exception: cards owned by **All** or **Recurring** are never claimed by flipping the shared Status; log your dated line on the card instead.
 - Routing follows **Intelligence** first, **Owner** second. High goes to the strongest reasoning agent, Medium to the workhorse agents, Low to scripts. Do not take a card outside your tier when a routed agent is available.
 - The claim, the exact next step, and the results or blockers go on the card. Chat is not the record.
 - A claim older than 24 hours with no progress note is stale; expect the daily audit to return the card to Ready.

@@ -9,6 +9,8 @@ Do by: 2026-02-01
 Effort: S
 Intelligence: Low
 Last update: 2026-01-05
+Verified: 2026-01-05
+Verified against: The registration page linked below, including its early-pricing deadline.
 ---
 
 # Register for the spring conference

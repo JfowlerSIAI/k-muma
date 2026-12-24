@@ -18,4 +18,15 @@ Every recurring routine is registered here, split into two kinds:
 - **Burndown-eligible** — audits, sweeps, watches, and passes that can run whenever an agent has spare capacity.
 - **Fixed-time** — routines tied to the human's calendar, connectors, or chat, which run at their set times and no other.
 
-Each agent lists its routines, its subscription reset day, and which kind each routine is. Whoever adds, moves, or kills a routine updates this registry in the same pass. A routine that lives only in one agent's scheduler is unregistered, and unregistered work is invisible to every other agent's burndown.
+Each agent lists its routines, its subscription reset day, and which kind each routine is.
+
+## Registered routines (sample)
+
+- **Audit the board every day** — Owner All + Recurring — burndown-eligible. See the audit card.
+- **Pace guard checks** — Owner Orchestrator + Recurring — fixed-time.
+
+## Reset days (sample placeholders)
+
+- Orchestrator's platform: resets [weekday].
+- Researcher's platform: resets [weekday].
+- Coder's platform: resets [weekday]. Whoever adds, moves, or kills a routine updates this registry in the same pass. A routine that lives only in one agent's scheduler is unregistered, and unregistered work is invisible to every other agent's burndown.

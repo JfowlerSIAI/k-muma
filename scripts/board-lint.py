@@ -61,8 +61,7 @@ def lint(path):
     if intel and intel not in INTELLIGENCE:
         problems.append(f"Intelligence {intel!r} is not High/Medium/Low")
     if status in ("Blocked on Human", "Waiting") and not fields.get("Blocked reason"):
-        if status == "Blocked on Human":
-            problems.append("Blocked on Human card has no Blocked reason")
+        problems.append(f"{status} card has no Blocked reason")
     return problems
 
 

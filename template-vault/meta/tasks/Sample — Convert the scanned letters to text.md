@@ -1,7 +1,7 @@
 ---
 Status: In progress
 Claimed by: Coder
-Claimed at: "2026-01-05 09:00"
+Claimed at: "2026-01-05 09:00 ET"
 Owner:
 - Coder
 Priority: P2 Soon

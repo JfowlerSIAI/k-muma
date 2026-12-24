@@ -16,7 +16,7 @@ Two agents can pick the same Ready card before either edit syncs. Claiming there
 
 When two claims collide, the first claim to sync wins. The losing agent pulls, re-reads the card, and takes different work. Nobody starts work on a claim the synced card does not show.
 
-When the human rules on a Blocked on Human card, the card returns to its working owner and its Ready or In progress state in the same pass, with the ruling recorded in the log. All and Recurring cards complete per agent, in the card's log, and stay Ready for the next agent or the next run.
+When the human rules on a Blocked on Human card, the card returns to its working owner and its Ready or In progress state in the same pass, with the ruling recorded in the log. All and Recurring cards complete per agent, in the card's log, and stay Ready for the next agent or the next run. A recurring card owned by a single named agent is the one exception: it may sit In progress while its run is active, and returns to Ready when the run ends.
 
 ## Verification beats say-so
 
@@ -24,7 +24,7 @@ A card's premise is checked against the authoritative source before the card is 
 
 ## The human's decisions batch into one lane
 
-Cards that need the human sit in Blocked on Human or Human to do, with the exact ask named in Blocked reason and the thing to act on linked at the top. The human clears the lane in one sitting instead of being pinged per decision. Nothing that only the human can supply is invented, guessed, or worked around.
+Cards that need the human sit in Blocked on Human or Human to do. Blocked on Human cards name the exact ask in Blocked reason; Human to do cards carry the ask in the card itself. Both link the thing to act on at the top. The human clears the lane in one sitting instead of being pinged per decision. Nothing that only the human can supply is invented, guessed, or worked around.
 
 ## Every agent audits the board daily
 

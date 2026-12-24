@@ -6,6 +6,7 @@ views:
     - file.inFolder("meta/tasks")
     - file.ext != "base"
     - file.name != "Agent Task Board — index"
+    - file.name != "card-template"
   groupBy:
     property: Status
     direction: ASC
@@ -26,6 +27,7 @@ views:
     - file.ext != "base"
     - Owner.contains("Human")
     - file.name != "Agent Task Board — index"
+    - file.name != "card-template"
   groupBy:
     property: Status
     direction: ASC
@@ -43,8 +45,10 @@ views:
     - file.inFolder("meta/tasks")
     - file.ext != "base"
     - file.name != "Agent Task Board — index"
+    - file.name != "card-template"
   order:
   - Status
+  - Summary
   - Owner
   - Effort
   - Intelligence

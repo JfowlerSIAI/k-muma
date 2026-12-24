@@ -16,7 +16,7 @@ A card's premise is checked against the authoritative source the card is about b
 
 - **Inbox** — the card is captured and untriaged. Ideas land here until someone shapes them into work that can start.
 - **Ready** — the work can start now, and the routing fields say who can take it.
-- **In progress** — someone is actively working the card, or a recurring routine is running on its schedule.
+- **In progress** — someone is actively working the card. A recurring routine's card sits here while its run is active when one agent owns it; All and Recurring cards stay Ready and log each run per agent instead.
 - **Waiting** — the work is parked on something other than the human: a hold, a future date, an external reply, a review, or a dependency. The card body names what it waits on.
 - **Blocked on Human** — someone else's work is parked until the human supplies a decision, an approval, or a fact only they have. The **Blocked reason** field names exactly what the human owes, and when they rule, the card returns to its owner.
 - **Human to do** — the work itself is the human's to perform. Nobody else is mid-task on it.

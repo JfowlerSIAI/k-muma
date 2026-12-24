@@ -24,7 +24,7 @@ Every pace report states the same five numbers, in the same order:
 4. **Pace** — the recent burn rate, usually measured over the last 24 hours.
 5. **Projected landing** — used + (pace x time remaining), the number that decides whether to burn or to cool off.
 
-A worked example: a 7-day window, target landing 97%, so the glide slope is about 13.9 points per day. On day 3 the glide is about 42%. If the meter reads 30% and the recent pace is 8 points per day, the projection is 30 + (8 x 4 days remaining) = 62% — the cycle is 12 points behind glide and projecting far under the landing, so burn. If the meter reads 55%, the cycle is ahead and projects past 100% — stop, no matter how much attractive work is sitting in the queue.
+A worked example: a 7-day window, target landing 97%, so the glide slope is about 13.9 points per day. On day 3 the glide is about 42%. If the meter reads 30% and the recent pace is 8 points per day, the projection is 30 + (8 x 4 days remaining) = 62% — the cycle is 12 points behind glide and projecting far under the landing, so burn. If the meter reads 55% and the recent pace is running at the full glide slope of 13.9 points per day, the projection is 55 + (13.9 x 4) = about 111% — ahead, and projecting through the cap. Stop, no matter how much attractive work is sitting in the queue.
 
 ## The working target holds headroom until late in the cycle
 

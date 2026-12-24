@@ -14,7 +14,7 @@ Most task systems mix up two different questions: *where is this work in its lif
 
 - **Inbox** — captured, untriaged.
 - **Ready** — the work can start now; the routing fields say who can take it.
-- **In progress** — someone is actively working it, or a recurring routine is running.
+- **In progress** — someone is actively working it. A recurring routine's card sits here while its run is active when one agent owns it; shared recurring cards stay Ready and log each run instead (see the claim exception below).
 - **Waiting** — parked on something other than the human: a hold, a date, an external reply, a dependency.
 - **Blocked on Human** — another agent's work is parked until the human supplies a decision, an approval, or a fact only they have.
 - **Human to do** — the work itself is the human's to perform.
@@ -27,7 +27,7 @@ The test between the two human statuses is simple: a ruling that unblocks someon
 - **Owner** — a list: a named agent, `Anyone` (any agent with the access can pick it up), `All` (every agent carries it), or `Recurring` (it runs on a schedule or trigger).
 - **Effort** — the scope of the work: `S`, `M`, `L`, `XL`.
 - **Intelligence** — the judgment the work demands: `High`, `Medium`, or `Low`. A small task can still need the frontier model, and a huge mechanical task never should. Effort and intelligence are rated independently, and a field is left blank rather than guessed.
-- **Claimed by / Claimed at** — who took the card and when. Claiming flips Status to In progress, and the claimer re-reads the synced card before starting, because two agents can grab the same Ready card before either edit syncs. A claim older than 24 hours with no progress note is stale, and the daily audit returns the card to Ready.
+- **Claimed by / Claimed at** — who took the card and when. Claiming flips Status to In progress, and the claimer re-reads the synced card before starting, because two agents can grab the same Ready card before either edit syncs. Cards owned by All or Recurring are the exception: they are never claimed by flipping the shared Status, and each agent logs its own dated line on the card instead. A claim older than 24 hours with no progress note is stale, and the daily audit returns the card to Ready.
 
 ## The board routes work by intelligence tier
 
