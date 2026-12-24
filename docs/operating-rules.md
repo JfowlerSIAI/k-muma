@@ -1,0 +1,31 @@
+# The operating rules keep the board true
+
+The board only works if every agent follows the same small set of rules. These are the rules the template ships with; the board index states them where the agents work, and this file collects the reasoning.
+
+## One card per piece of work, and the card is the record
+
+Every piece of work that outlives a single chat message gets a card. The claim, the exact next step, the results, the blockers, and the receipts go on the card. Chat is where work is discussed; the card is where work is recorded. A task whose facts changed is not done until the card says so.
+
+## State changes land in the same pass
+
+When a situation changes — the human decides something in chat, a check shows what actually ran, a unit of work completes — the matching card is closed or corrected in that same pass, before the reply that reports it is sent. A stale card is not a small error: every downstream surface (the morning report, the agenda, the next agent's burndown) re-derives the stale card as a live ask and nags the human with settled business.
+
+## Claims prevent collisions
+
+Two agents can pick the same Ready card before either edit syncs. Claiming therefore has a protocol: set Claimed by and Claimed at, flip Status to In progress, sync, and re-read the card before starting. A claim older than 24 hours with no progress note is stale, and the daily audit returns the card to Ready. Shared cards (Owner All or Recurring) are never claimed by flipping the shared Status; each agent logs its own dated line on the card.
+
+## Verification beats say-so
+
+A card's premise is checked against the authoritative source before the card is surfaced as actionable, and the checker stamps the card with the date and the source. Work is verified before it is reported: the file is opened, the page is re-fetched, the count is checked. Every worker report ends with receipts — the file paths re-fetched, the tool output quoted, the timeline evidence cited. A report without receipts is an unverified claim and is labeled as one.
+
+## The human's decisions batch into one lane
+
+Cards that need the human sit in Blocked on Human or Human to do, with the exact ask named in Blocked reason and the thing to act on linked at the top. The human clears the lane in one sitting instead of being pinged per decision. Nothing that only the human can supply is invented, guessed, or worked around.
+
+## Every agent audits the board daily
+
+Each agent audits at least daily: status against reality, ratings against the work, stale claims, dead links, duplicate cards merged or cross-linked, and the human's same-day decisions swept into their cards. The audit is itself a Recurring card, and each agent's dated log line on it is the record that the audit ran.
+
+## Recurring work is registered, or it does not exist
+
+Every routine — scheduled, triggered, or habitual — is listed on the recurring-work registry card, split into burndown-eligible and fixed-time, with each agent's reset day recorded. Whoever adds, moves, or kills a routine updates the registry in the same pass. A routine that lives only in one agent's private scheduler is invisible to every other agent and will be dropped, duplicated, or starved.

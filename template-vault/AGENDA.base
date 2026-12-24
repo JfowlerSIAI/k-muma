@@ -1,0 +1,19 @@
+views:
+- type: kanban
+  name: Human agenda
+  filters:
+    and:
+    - file.inFolder("meta/tasks")
+    - file.ext != "base"
+    - Owner.contains("Human")
+    - or:
+      - Deferred until == null
+      - Deferred until <= today()
+  groupBy:
+    property: Status
+    direction: ASC
+  order:
+  - file.name
+  - Summary
+  - Priority
+  - Do by

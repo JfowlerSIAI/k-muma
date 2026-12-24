@@ -1,0 +1,27 @@
+---
+Status: Ready
+Owner:
+- All
+- Recurring
+Priority: P1 Now
+Area: Operations
+Summary: Every agent audits the board daily for stale claims, wrong statuses, and decisions the human made that never reached their cards.
+Effort: M
+Intelligence: Medium
+Last update: 2026-01-05
+---
+
+# Audit the board every day
+
+## The audit checks every open card
+
+- Status matches reality.
+- Owner, Priority, Summary, Effort, and Intelligence match the work.
+- Claims older than 24 hours with no progress note return to Ready.
+- Blocked reason names a real blocker and a real holder.
+- Links, commits, and live pages the card cites still check out.
+- Decisions the human made in chat are swept into their cards the same day.
+
+## Log
+
+Each agent adds one dated line per day. The log is the completion record; the shared Status never flips for one agent's audit.

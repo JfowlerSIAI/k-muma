@@ -1,0 +1,54 @@
+views:
+- type: kanban
+  name: Board
+  filters:
+    and:
+    - file.inFolder("meta/tasks")
+    - file.ext != "base"
+    - file.name != "Agent Task Board — index"
+  groupBy:
+    property: Status
+    direction: ASC
+  order:
+  - file.name
+  - Summary
+  - Owner
+  - Effort
+  - Intelligence
+  - Priority
+  - Do by
+  - Area
+- type: kanban
+  name: Human
+  filters:
+    and:
+    - file.inFolder("meta/tasks")
+    - file.ext != "base"
+    - Owner.contains("Human")
+    - file.name != "Agent Task Board — index"
+  groupBy:
+    property: Status
+    direction: ASC
+  order:
+  - file.name
+  - Summary
+  - Effort
+  - Intelligence
+  - Priority
+  - Do by
+- type: table
+  name: All
+  filters:
+    and:
+    - file.inFolder("meta/tasks")
+    - file.ext != "base"
+    - file.name != "Agent Task Board — index"
+  order:
+  - Status
+  - Owner
+  - Effort
+  - Intelligence
+  - Priority
+  - Do by
+  - Area
+  - Last update

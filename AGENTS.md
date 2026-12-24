@@ -1,0 +1,33 @@
+# Working the Agent Board
+
+This file teaches an agent to work the shared kanban board in `meta/tasks/`. The board index (`meta/tasks/Agent Task Board — index.md`) is the full rulebook; this file is the short version an agent reads at the start of every session.
+
+## Before you work
+
+1. Pull the latest sync of the board folder. The current card beats your memory of the card, every time.
+2. Read the board index once per session, and the card you are about to touch in full.
+
+## Claiming and working
+
+- Claim before you work: set **Claimed by** and **Claimed at**, flip **Status** to In progress, push, and re-read the card before starting.
+- Routing follows **Intelligence** first, **Owner** second. High goes to the strongest reasoning agent, Medium to the workhorse agents, Low to scripts. Do not take a card outside your tier when a routed agent is available.
+- The claim, the exact next step, and the results or blockers go on the card. Chat is not the record.
+- A claim older than 24 hours with no progress note is stale; expect the daily audit to return the card to Ready.
+
+## Updating
+
+- Every state change lands on the card in the same pass: Status, Owner, Blocked reason, Last update, the Summary when the ask changed, and a dated log line.
+- When the human settles something in conversation, find the matching card and close or correct it in that same pass, before you reply.
+- Verify before you report: open the artifact, re-fetch the page, check the count. End worker reports with a Receipts section.
+
+## The human's lane
+
+- Work that needs the human's decision becomes **Blocked on Human**, with the exact ask in **Blocked reason** and the thing to act on linked at the top of the card.
+- Work the human must perform themself becomes **Human to do**.
+- Never invent a fact only the human holds, and never present an unverified card as actionable: stamp it **Verified** with the date and the source you checked.
+
+## The burndown
+
+- Usage is paced against a glide path to a near-full landing at each subscription reset. The pace guard's numbers decide whether a wave launches; your enthusiasm does not.
+- Burn waves pull Ready cards in Priority order, then the fallback ladder. A dry queue is never a stop while any rung has workable material.
+- Low work never burns a frontier model, and checking a usage meter never spends a model prompt when a command or endpoint can read it.
