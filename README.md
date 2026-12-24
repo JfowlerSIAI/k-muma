@@ -1,8 +1,8 @@
-# The Konik Method for Utilizing Multiple Agents
+# K-MUMA
 
-**A persistent multi-agent kanban that lives in plain Markdown files.**
+**The Konik Method for Utilizing Multiple Agents: a persistent multi-agent kanban that lives in plain Markdown files.**
 
-The Konik Method for Utilizing Multiple Agents is a working pattern — plus a starter template — for running several AI agents (and one human) off a single shared task board. Every task is one Markdown file. The board is a folder. The kanban view is generated from frontmatter by Obsidian Bases. Git is the sync layer. No database, no SaaS, no orchestrator framework.
+K-MUMA is a working pattern — plus a starter template — for running several AI agents (and one human) off a single shared task board. Every task is one Markdown file. The board is a folder. The kanban view is generated from frontmatter by Obsidian Bases. Git is the sync layer. No database, no SaaS, no orchestrator framework.
 
 It exists because chat is a terrible place to keep work. Chats compact, reset, and forget. A board remembers: what the work is, who can take it, how hard it is, who claimed it, what it is waiting on, and what happened last time someone touched it.
 
