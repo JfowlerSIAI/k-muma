@@ -1,14 +1,14 @@
-# Agent Board
+# The Konik Method for Utilizing Multiple Agents
 
 **A persistent multi-agent kanban that lives in plain Markdown files.**
 
-Agent Board is a working pattern — plus a starter template — for running several AI agents (and one human) off a single shared task board. Every task is one Markdown file. The board is a folder. The kanban view is generated from frontmatter by Obsidian Bases. Git is the sync layer. No database, no SaaS, no orchestrator framework.
+The Konik Method for Utilizing Multiple Agents is a working pattern — plus a starter template — for running several AI agents (and one human) off a single shared task board. Every task is one Markdown file. The board is a folder. The kanban view is generated from frontmatter by Obsidian Bases. Git is the sync layer. No database, no SaaS, no orchestrator framework.
 
 It exists because chat is a terrible place to keep work. Chats compact, reset, and forget. A board remembers: what the work is, who can take it, how hard it is, who claimed it, what it is waiting on, and what happened last time someone touched it.
 
 ## The board separates status from routing
 
-Most task systems mix up two different questions: *where is this work in its life?* and *who should do it?* Agent Board keeps them in separate fields, because mixing them is how boards rot into statuses like "Ready for Dave" that mean nothing a month later.
+Most task systems mix up two different questions: *where is this work in its life?* and *who should do it?* The method keeps them in separate fields, because mixing them is how boards rot into statuses like "Ready for Dave" that mean nothing a month later.
 
 **Status names the lifecycle stage and nothing else.** It takes exactly one of seven values:
 
@@ -47,7 +47,7 @@ Cards that ask the human to act carry a **Verified** stamp: the date the card's 
 
 ## The board feeds the burndown
 
-Paid agent subscriptions reset on a clock, and unused capacity is money already spent. Agent Board treats the board as the fuel supply for a paced burndown: a glide path toward a near-full landing at each reset, a pace guard that checks the meters several times a day, and burn waves that pull Ready cards in priority order when the pace falls behind. [docs/burndown.md](docs/burndown.md) explains the whole process: the glide math, the working target, the fallback ladder for when the queue runs dry, and the stop conditions that keep overshoot risk down. The template ships the procedure and the math; the scheduler and meter plumbing are the adopter's to wire to their own platforms, and the burndown document says exactly where that line sits.
+Paid agent subscriptions reset on a clock, and unused capacity is money already spent. The method treats the board as the fuel supply for a paced burndown: a glide path toward a near-full landing at each reset, a pace guard that checks the meters several times a day, and burn waves that pull Ready cards in priority order when the pace falls behind. [docs/burndown.md](docs/burndown.md) explains the whole process: the glide math, the working target, the fallback ladder for when the queue runs dry, and the stop conditions that keep overshoot risk down. The template ships the procedure and the math; the scheduler and meter plumbing are the adopter's to wire to their own platforms, and the burndown document says exactly where that line sits.
 
 ## What is in this repository
 

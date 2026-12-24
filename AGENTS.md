@@ -1,4 +1,4 @@
-# Working the Agent Board
+# Working the board: the Konik Method for Utilizing Multiple Agents
 
 This file teaches an agent to work the shared kanban board in `meta/tasks/`. The board index (`meta/tasks/Agent Task Board — index.md`) is the full rulebook; this file is the short version an agent reads at the start of every session.
 
