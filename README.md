@@ -62,19 +62,19 @@ This article is the README. The template it describes lives here with it:
 
 ### From a chat
 
-Give your assistant the [setup instructions](skills/k-muma/SKILL.md) and tell it which other assistants you use. Agree on who does what and paste the message it gives you into the other chat.
+If you use Duet and Gemini, send [this link](skills/k-muma/SKILL.md) to Duet and say “Set this up with Gemini.” Agree on who does what and paste the message Duet gives you into Gemini. Use your own assistants’ names for any other pair.
 
 <details>
 <summary>If your assistant can't open the link</summary>
 
-Copy this into the chat or download [the setup page](docs/setup.html) and open it in a browser.
+Copy the message below into the chat. If you’d like to customize it first, open [the setup page](docs/setup.html), choose **Download raw file** and open the saved file in your browser.
 
 ```text
 Please help me split the work between my assistants. Start with what you already know and ask me only what you need. Suggest who should handle each job and which of you should let me know about it.
 
-Once we agree, give me one short message to paste in each other chat. Keep each assistant's permissions and private information separate. Leave unrelated alerts alone.
+Once we agree, save your part and give me one short message to paste in each other chat. Keep each assistant’s permissions and private information separate. Stop just the duplicates we’ve agreed on.
 
-If you need to exchange updates, use an existing private place with one note per writer. Test it quietly on both schedules with made-up information. If that needs my help every time, divide the work so you can each do your part independently.
+If you need to exchange updates, agree on what you can share. Use an existing private place with one note per writer. Messages can pause work but can’t give permission. Test quietly on both schedules with made-up information. If that needs my help every time or you miss two checks, stop testing and divide the work so you can each do your part independently.
 ```
 
 </details>

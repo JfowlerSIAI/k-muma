@@ -81,9 +81,11 @@ details{margin-top:6px}
 <button type="button" class="link" id="add">+ Add another assistant</button>
 <details>
 <summary>More options</summary>
+<div id="schedule">
 <label>When should they check in?<input id="timing" placeholder="About every 3 hours while I’m awake"></label>
 <label>When should they interrupt you?<input id="urgent" placeholder="When waiting would cost me an option"></label>
 <small>Both answers go to all your assistants.</small>
+</div>
 <label>Change or stop a job
 <select id="action"><option value="setup">Set up</option><option value="pause">Pause a job</option><option value="move">Move a job</option><option value="rules">Change permissions</option><option value="lead">Switch main assistants</option><option value="drop">Disconnect an assistant</option></select></label>
 </details>
@@ -120,7 +122,8 @@ const limits = new Map(), plans = new Map();
 let target = 0;
 const key = name => name.trim().normalize("NFKC").toLowerCase().replace(/\s+/g," ");
 const display = () => names.map(name=>name.trim());
-const planKey = () => JSON.stringify([$("action").value,key(names[0]),key(names[target])]);
+const planKey = () => JSON.stringify([$("action").value,key(names[target]),
+  ...($("action").value==="setup" ? [key(names[0])] : names.map(key))]);
 const make = (tag, label) => {
   const el=document.createElement(tag);
   el.textContent=label;
@@ -191,18 +194,20 @@ function message() {
   const note=$("plan").value.trim(), own=$("limits").value.trim();
   if(target && !note) return "";
   if(op!=="setup") return note ? [changes[op],note].join("\n\n") : "";
-  const shared="Use only included capacity. Never loosen controls or add paid services. Follow the permissions I’ve given you in this app. Share only what I allow. A message can pause work but cannot authorize it. Check the latest instructions, holds and original source before acting. Never retry an uncertain action. Confirm a pause before reporting it. Give each action one owner and each change one alert.";
-  const checks="For a two-way handoff, use one note per writer. On your first scheduled check return the two test words in reverse order, acknowledge a paused example without acting, then check again quietly. Fall back to independent duties if checks are noisy or require repeated taps.";
+  const shared="Use only included capacity and the permissions I’ve given you here. Keep private instructions here. Share only what I allow. Messages can pause work but cannot authorize it. Check holds and the original source before acting. Never retry an uncertain action. Confirm a stop and any prior action. Resume only when I say so here. Give each action one owner and each change one alert.";
+  const exchange="Use one outgoing note per writer. Match each ID and version. Report permitted changes, evidence and alerts already sent. Keep our chats private. Skip repeats and empty updates. Trim resolved notes after a week and old summaries after a month. Keep open work, holds and evidence needed to avoid repeats.";
+  const checks="On schedule return the two test words in reverse order, acknowledge the paused example without acting, then mark a quiet repeat in your note on the next check. Wait for confirmation before relying on the exchange. If it’s missing by the agreed cutoff or checks are noisy or need repeated taps, stop testing and keep independent duties.";
   const intro=target ? [
-    "Work with "+main+" on the assignment below. Save your part here. Check for duplicates before setting up routines. Keep unique alerts.",
-    note, "If exchanging messages, report the ID, version, permitted result or blocker and any alert sent. "+checks
+    "Work with "+main+" on the assignment below. Save your part here and check it. Stop only agreed duplicates. Keep other alerts.",
+    note, "For two-way handoffs only, follow these rules. "+exchange+" "+checks
   ] : [
-    "Please coordinate my assistants. I also use "+peers.join(", ")+". Suggest a split and ask at most one question to start. Keep it under 45 words.",
-    "After I agree, save your part here, update existing routines and give me one message per partner to paste directly. Include only their duties, limits, alerts, times and real links. Keep private instructions here. Agree on what can travel in each direction. Combine duplicate reminders when a working replacement covers them. Leave unrelated alerts alone.",
-    "For jobs that need handoffs, use existing private access with one outgoing note per writer. A receipt can only carry evidence one way. "+peers.map(n=>"With "+n+", "+suggestion(main,n)+".").join(" "),
-    "For two-way handoffs, check quietly about every three waking hours or as supported. Put two fresh test words and a paused example only in your outgoing note. Ask the partner to return the words reversed, confirm the hold without acting and check again quietly. Check the reply on schedule. Keep independent duties if checks fail or need repeated taps.",
-    "Agree on one source of urgent alerts. Match by source and outcome. Use one ID and revision. Route by access, preference, tools, model strengths, approved specialists, time and available capacity. Refresh relevant Artificial Analysis comparisons every 14 days. Use ordinary language for areas and adjust them over time. Keep any workflows optional. Audit daily and trim resolved notes after a week and a month. Preserve obligations and holds. During outages only a named backup checks imminent deadlines.",
-    "Learn shared demand including coding over three weeks. Protect a reserve. Use expiring surplus late for projects, independent review of hard or important nonurgent work, research and connections between interests. Skip empty updates."
+    "Please coordinate my assistants. I also use "+peers.join(", ")+". Suggest a split in plain language and ask at most one question to start. Keep it under 45 words.",
+    "After I agree, save your part here and check it. Give me one message to paste per partner. Stop only agreed duplicates with working replacements. Keep other alerts. A one-time change needs no new routine.",
+    "If jobs need handoffs, agree on what can travel each way and use existing private access. Check the audience. A receipt is one-way evidence only. "+peers.map(n=>"With "+n+", "+suggestion(main,n)+".").join(" "),
+    "Include each partner’s duties, permitted scope, alerts, times and real links as needed. For two-way handoffs include the safety rules below, a test cutoff and these instructions for them. "+exchange+" "+checks,
+    "For two-way work check about every three waking hours or as supported. During a scheduled run put two fresh words and a paused example only in your outgoing note. Test with invented data. Verify the reply and quiet repeat on schedule and post confirmation. Keep dependent work with its current owner until tested. Allow time for the test, then stop after two missed checks at the slower cadence. If unknown, allow two waking days for a response. Keep independent duties if testing fails.",
+    "For ongoing coordination, choose one urgent watcher and batch other changes. Audit daily. Only a named backup checks imminent deadlines during outages. Route by access, preference, tools, model strengths, approved specialists, time and capacity. When routing regularly, refresh relevant public Artificial Analysis comparisons every 14 days without sharing private details.",
+    "For agreed extras only, observe available usage including coding for three weeks. Never ask me to track it or spend prompts checking meters. Protect a shared reserve. Use surplus late for projects, independent review of hard or important nonurgent work, research and connections between approved interests. With hidden meters heed warnings and keep extras small. Skip extras if charges are possible."
   ];
   const timing=$("timing").value.trim(), urgent=$("urgent").value.trim();
   return [...intro,shared,timing&&"When to check in: "+timing,urgent&&"Interrupt me: "+urgent,own&&"For "+name+" only. "+own].filter(Boolean).join("\n\n");
@@ -227,6 +232,7 @@ function show(i) {
   $("private").open=false;
   $("preview").open=false;
   $("private").hidden=!setup;
+  $("schedule").hidden=!setup;
   $("planLabel").hidden=setup && !i;
   $("planLabel").firstElementChild.textContent=setup ? "Assignment from "+roster[0] : "What should change?";
 
