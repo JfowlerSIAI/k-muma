@@ -76,9 +76,12 @@ class RelayTest(unittest.TestCase):
             result = self.call(*after)
             self.assertEqual(result["changes"], [])
             self.assertEqual([w["issue"] for w in result["watches"]], [] if minutes == 5 else ["overdue"])
+        with db:
+            db.execute("UPDATE watches SET last_success='2025-12-30 09:00:00'")
         db.close()
         failed = self.call("watch", "F1-v1", 2, "failed")
-        self.assertEqual(failed["last_success"], ok["last_success"])
+        self.assertEqual(failed["last_success"], "2025-12-30 09:00:00")
+        self.assertGreater(failed["last_report"], failed["last_success"])
         self.assertEqual(self.call(*after)["watches"][0]["issue"], "failed")
         self.reject("watch", "F1-v1", 2, "ok", "--next", "2099-02-01T12:00Z")
         self.assertEqual(self.call("watch", "F1-v1"), failed)
@@ -101,7 +104,9 @@ class RelayTest(unittest.TestCase):
             cmds = (("watch", "W", 1, "ok", *future), ("watch", "W", 1, "failed"))
             results = list(pool.map(lambda args: self.invoke(*args), cmds))
         self.assertEqual(sorted(r.returncode for r in results), [0, 1])
-        self.assertEqual(self.call("watch", "W")["rev"], 2)
+        latest = self.call("watch", "W")
+        self.assertEqual(latest["rev"], 2)
+        self.assertEqual(self.call("changes")["watches"] != [], latest["state"] == "failed")
 
     def test_retries_and_closed_id(self):
         note = self.call("request", "T17", "check train")

@@ -53,7 +53,8 @@ class BoardChangesTest(unittest.TestCase):
         old = self.commit()
         self.assertEqual(self.read(old), {"cursor": old, "items": []})
         self.card("area/13", owner="Researcher")
-        self.card("area/15", extra="Last update: 2026-01-01")
+        with (self.board / "area/15.md").open("a", encoding="utf-8") as card:
+            card.write("private decision changed in the log\n")
         (self.board / "area/14.md").rename(self.board / "New job.md")
         self.read(old, fails=True)
         new = self.commit()
@@ -69,6 +70,9 @@ class BoardChangesTest(unittest.TestCase):
         self.assertEqual(self.read(old), feed)
         self.read("bad", fails=True)
         self.read("0" * len(old), fails=True)
+        other_history = self.git("commit-tree", "-m", "Independent history", "HEAD^{tree}")
+        self.read(other_history, fails=True)
+        self.assertEqual(self.read()["cursor"], new)
 
     def test_time_and_watch_exceptions_without_new_commits(self):
         today = date.today()

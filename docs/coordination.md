@@ -42,7 +42,7 @@ Keep the board's Intelligence and Owner rules. The prime can use the [routing gu
 
 ## Between audits
 
-After syncing, give each reader its own private place to save the last commit it processed. From the template repository, substitute your Git board's tasks folder and run
+After syncing, give each reader its own private place to save the last commit it processed. Run this from the template repository with the path to your Git board's tasks folder.
 
 ```sh
 python3 scripts/board-lint.py template-vault/meta/tasks --changes
@@ -68,7 +68,7 @@ F1 v1  Next 15:00 UTC  Grace 30m  Last source check 09:01  Report received 09:08
 
 If the 15:00 run can't reach the airline, record a failed check and keep 09:01 as the last success. If there's no report by 15:30, coverage is unknown. Neither case means the fare stayed the same. Follow the agreed response once per incident. Keep the original deadline until a fresh check succeeds. Report a continuing gap only when it matters.
 
-Use a quiet status line in the existing exchange if permitted. On a board, put a short `Watch issue` on the routine's card or registry when coverage breaks. Clear it after a fresh check confirms recovery. No new board commit or user notification for an uneventful check. If reporting isn't possible, keep the fallback with the watcher and tell the person which checks the prime can't verify. Keep time-sensitive coverage at the source.
+Use a quiet status line in the existing exchange if permitted. On a board, put a short `Watch issue` on the routine's card or registry when coverage breaks. Clear it after a fresh check confirms recovery. No new board commit or user notification for an uneventful check. If reporting isn't possible, keep the fallback with the watcher and tell the person which checks the prime can't verify. Allow for the next actual read. If Dot checks every three hours it may miss a 30-minute deadline. Keep time-sensitive coverage at the source.
 
 ## A handoff
 
@@ -136,6 +136,6 @@ python3 scripts/relay.py "$pair" watch F1-v1 2 ok --next 2027-01-05T15:00Z
 
 Read `watch F1-v1` before checking the source. Use that revision to report the result immediately. A failed check preserves the previous success and deadline. Record `ok` only after a fresh source check. On conflict, read the current record and reconcile before proceeding. Never replay an old result against a newer revision.
 
-Each `changes` read flags failed checks and missing reports past the agreed grace period, even with an unchanged cursor. Apply the job's failure policy once per incident. The relay neither wakes an app nor checks the source itself. After the watch has been stopped in the acting app, retire its record with `watch F1-v1 3 end` using the current revision.
+Each `changes` read flags failed checks and missing reports past the agreed grace period, even with an unchanged cursor. Apply the job's failure policy once per incident. Read the individual watch to confirm recovery or retirement. The relay neither wakes an app nor checks the source itself. After the watch has been stopped in the acting app, retire its record with `watch F1-v1 3 end` using the current revision.
 
 Run `python3 -B -m unittest discover -s tests` for the local checks. The tests were run on Python 3.12.3 and 3.13.16.
