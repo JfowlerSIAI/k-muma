@@ -22,7 +22,7 @@ Each agent lists its routines, its subscription reset day, and which kind each r
 
 ## Coordination (optional)
 
-If one agent coordinates the others, name it here with the jobs and allowances it manages. Standalone waves skip those. List the board writer, job and alert owner for each routine, one spending plan per allowance and any backup for urgent work. Keep personal permissions in each agent's own account.
+If one agent coordinates the others, name it here with the jobs and allowances it manages. Standalone waves skip those. List the board writer, job and alert owner for each routine and one spending plan per allowance. If there's a backup, record when the daily audit is due, what the backup checks if it's missed and any fallback batch already reserved with its worker, limit and expiry. Keep personal permissions in each agent's own account.
 
 ## Registered routines (sample)
 

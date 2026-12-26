@@ -34,7 +34,9 @@ If you lack vault access, the designated writer claims on your behalf and record
 
 ## The burndown
 
-For a batch assigned by the prime, work only the reserved items and stop at the agreed limit or sooner if needed. Only the prime can assign a refill. For a standalone wave, skip jobs and allowances listed under a prime in the registry, including audits, refills and fallback work.
+For a batch assigned by the prime, work only the reserved items and stop at the agreed limit or sooner if needed. Only the prime can assign a refill.
+
+The rules below apply only to standalone waves. Skip jobs and allowances listed under a prime in the registry, including audits, refills and fallback work.
 
 - Usage is paced against a glide path to a near-full landing at each subscription reset. The pace guard's numbers decide whether a wave launches; your enthusiasm does not.
 - Burn waves pull Ready cards in Priority order, then the fallback ladder. A dry queue is never a stop while any rung has workable material.
