@@ -52,6 +52,8 @@ def arguments():
             cmd.add_argument("rev", type=int, help="current revision from inbox or show")
         if action in ("take", "reply", "ack"):
             cmd.add_argument("run_id", metavar="RUN-ID")
+        if action == "revise":
+            cmd.add_argument("--resume", action="store_true", help="reopen a paused job after the person agrees")
         if action in ("request", "offer", "reply", "ack", "revise"):
             cmd.add_argument("text", nargs=argparse.REMAINDER, help="one note, or - to read stdin")
     args = parser.parse_args()
@@ -110,7 +112,7 @@ def exchange(db, a):
     if a.action == "take":
         run = a.run_id
     elif a.action == "revise":
-        run, brief, reply = None, a.text, None
+        run, brief, reply = None, ("RESUME " if a.resume else "") + a.text, None
     elif a.action in ("reply", "ack"):
         if run is not None and run != a.run_id:
             raise ValueError("run ID does not match the claim")
@@ -123,6 +125,10 @@ def exchange(db, a):
         raise ValueError("stale revision, read the current note with show")
     if note["status"] not in allowed:
         raise ValueError(f"cannot {a.action} a {note['status']} note")
+    if a.action == "revise" and a.resume != (note["status"] == "paused"):
+        if a.resume:
+            raise ValueError("--resume requires an acknowledged hold")
+        raise ValueError("job is paused, use revise --resume only after the person approves")
     db.execute("""UPDATE notes SET rev = rev + 1, status = ?, run_id = ?, request = ?, reply = ?,
                   updated_utc = CURRENT_TIMESTAMP WHERE id = ?""", (status, run, brief, reply, a.id))
     return dict(db.execute(query, (a.id,)).fetchone())
