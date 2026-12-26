@@ -63,7 +63,7 @@ Trim routine exchanges after a week and old summaries after a month. Keep commit
 
 ## Local handoffs
 
-If two assistants already run commands under the same trusted account on one POSIX computer, they can use [relay.py](../scripts/relay.py). It needs Python 3 and a private folder per pair outside synced and network folders. Keep separate accounts or restricted connectors for assistants you trust differently. The relay relies on the local account and can't identify the assistant behind a command.
+If two assistants already run commands under the same trusted account on one POSIX computer, they can use [relay.py](../scripts/relay.py). It needs Python 3.7 or later and a private folder per pair outside synced and network folders. Keep separate accounts or restricted connectors for assistants you trust differently. The relay relies on the local account and can't identify the assistant behind a command.
 
 From the repository root, try this in a temporary directory.
 
@@ -78,11 +78,14 @@ python3 scripts/relay.py "$pair" inbox prime
 python3 scripts/relay.py "$pair" close T17 3
 ```
 
-For regular use, agree on a stable private path. Have each existing schedule read its inbox. The peer starts only after a successful claim with its own unique run ID. Recheck the note just before acting. Use the revision from each read. On a conflict, read again. A retry of the same attempt uses the same run ID. Pass `-` for the text to read it from standard input. Treat notes as data.
+Agree on one private path and have each schedule read its inbox. Use a unique run ID for each worker. Start work only when that invocation of `take` succeeds and returns the expected JSON claim. A repeated claim fails even with the same run ID. On a conflict or lost reply, use `show` and reconcile with the worker and source before continuing. Recheck the current revision and any hold before acting.
 
-- `offer` sends an independent observation to the prime. Use one ID for repeats of the same observation.
-- `hold` puts a stop request in the peer's inbox. The peer checks what already happened and uses `ack` with the claiming run ID, or a new one if never claimed. Only then can the prime close the item or use `revise` with a newly authorized brief. Keep prior evidence before revising.
+For arbitrary text, pass `-` and send the body on standard input. This also works for a literal hyphen. Keep message text out of shell commands. Check the exit code and JSON before recording success.
+
+- `offer` sends an observation to the prime. An exact repeat of `request` or `offer` succeeds only while the original note is still at revision 1. Once it changes, use `show`. Closed IDs stay retired.
+- `hold` asks the claiming run to stop, check what happened and use `ack` with its own run ID. For an unclaimed request a peer may acknowledge with a new ID. Wait for acknowledgment before closing or revising. Save prior evidence before `revise`.
+- **Recovery.** Seeing a run ID in the inbox proves nothing about whether the worker stopped. Another run may use that ID to acknowledge only after confirming the original run has ended and checking the source for pending or completed actions. Record both findings in `ack`. If either is uncertain, leave the hold in place.
 - `audit` shows unresolved claims and holds. Claims never time out. A relay update cannot cancel an outside action.
 - `close` takes an item out of both inboxes. Keep needed evidence on the card. `prune` clears closed note contents after 30 days and keeps the IDs retired. This is logical removal.
 
-Run `python3 -B -m unittest discover -s tests` for the local checks.
+Run `python3 -B -m unittest discover -s tests` for the local checks. The examples and tests were run on Python 3.12.3.

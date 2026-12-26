@@ -42,7 +42,7 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(self.call("inbox", "prime"), [])
         self.reject("reply", "T17", 1, "run-A", "too early")
         claim = self.call("take", "T17", 1, "run-A")
-        self.assertEqual(self.call("take", "T17", 1, "run-A"), claim)
+        self.reject("take", "T17", 1, "run-A")
         self.assertEqual(self.call("inbox", "peer"), [])
         self.reject("take", "T17", 2, "run-B")
         self.assertEqual(self.call("audit"), [claim])
@@ -57,7 +57,7 @@ class RelayTest(unittest.TestCase):
         closed = self.call("close", "T17", 3)
         self.assertEqual(self.call("close", "T17", 3), closed)
         self.assertEqual(self.call("audit"), [])
-        self.assertEqual(self.call("request", "T17", "check train"), closed)
+        self.reject("request", "T17", "check train")
         self.reject("revise", "T17", 4, "again")
         self.assertEqual(self.call("inbox", "prime"), [])
         self.assertEqual(self.call("inbox", "peer"), [])
@@ -66,6 +66,7 @@ class RelayTest(unittest.TestCase):
         self.call("request", "T17", "one")
         self.call("take", "T17", 1, "A")
         hold = self.call("hold", "T17", 2)
+        self.assertEqual(self.call("hold", "T17", 2), hold)
         self.assertEqual(self.call("inbox", "peer"), [hold])
         self.reject("reply", "T17", 2, "A", "late")
         self.reject("reply", "T17", 3, "A", "paused")
@@ -84,6 +85,16 @@ class RelayTest(unittest.TestCase):
         current = self.call("revise", "T17", 7, "three")
         self.assertEqual((current["rev"], current["status"], current["reply"]), (8, "open", None))
         self.assertIsNone(current["run_id"])
+        self.assertEqual(self.call("revise", "T17", 7, "three"), current)
+        self.reject("request", "T17", "one")
+        self.reject("request", "T17", "three")
+
+    def test_offer_converted_to_request(self):
+        self.call("offer", "O", "price changed")
+        updated = self.call("revise", "O", 1, "check availability")
+        self.reject("offer", "O", "price changed")
+        self.reject("request", "O", "check availability")
+        self.assertEqual(self.call("inbox", "peer"), [updated])
 
     def test_hold_before_pickup(self):
         self.call("request", "P", "fictional")
@@ -102,15 +113,28 @@ class RelayTest(unittest.TestCase):
         self.reject("offer", "O", "conflict")
         self.assertEqual(self.call("inbox", "peer"), [])
         self.call("close", "O", 1)
-        self.assertEqual(self.call("offer", "O", "handled")["status"], "closed")
+        self.reject("offer", "O", "handled")
+
+    def check_race(self, results):
+        self.assertEqual(sorted(r.returncode for r in results), [0, 1])
+        loser = next(r for r in results if r.returncode)
+        self.assertIn("stale revision", loser.stderr)
+        self.assertEqual(loser.stdout, "")
+        return next(json.loads(r.stdout) for r in results if not r.returncode)
+
+    def test_same_attempt_delivered_twice(self):
+        self.call("request", "X", "brief")
+        with ThreadPoolExecutor(max_workers=2) as pair:
+            results = list(pair.map(lambda _: self.invoke("take", "X", 1, "A"), range(2)))
+        winner = self.check_race(results)
+        self.assertEqual(self.call("show", "X"), winner)
 
     def test_parallel_writers(self):
         with ThreadPoolExecutor(max_workers=2) as pair:
             notes = list(pair.map(lambda _: self.call("request", "X", "brief"), range(2)))
             self.assertEqual(notes[0], notes[1])
             results = list(pair.map(lambda run: self.invoke("take", "X", 1, run), ["A", "B"]))
-        self.assertEqual(sorted(r.returncode for r in results), [0, 1])
-        winner = next(json.loads(r.stdout) for r in results if not r.returncode)
+        winner = self.check_race(results)
         self.assertEqual(self.call("show", "X"), winner)
         self.assertEqual(winner["rev"], 2)
         self.assertIn(winner["run_id"], ("A", "B"))
@@ -149,7 +173,7 @@ class RelayTest(unittest.TestCase):
         commands = (("hold", "Y", 1), ("take", "Y", 1, "B"))
         with ThreadPoolExecutor(max_workers=2) as pool:
             responses = list(pool.map(lambda args: self.invoke(*args), commands))
-        self.assertEqual(sorted(r.returncode for r in responses), [0, 1])
+        self.check_race(responses)
         current = self.call("show", "Y")
         if current["status"] == "claimed":
             self.call("hold", "Y", current["rev"])
@@ -157,6 +181,33 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(current["status"], "pausing")
         self.reject("take", "Y", current["rev"], "A")
         self.assertEqual(self.call("ack", "Y", current["rev"], "B", "stopped")["status"], "paused")
+
+    def test_literal_arguments(self):
+        self.assertEqual(self.call("request", "X", "--help")["request"], "--help")
+        self.call("take", "X", 1, "A")
+        self.assertEqual(self.call("reply", "X", 2, "A", "-h")["reply"], "-h")
+        self.assertEqual(self.call("revise", "X", 3, "-draft")["request"], "-draft")
+        self.call("hold", "X", 4)
+        self.assertEqual(self.call("ack", "X", 5, "A", "--help")["reply"], "--help")
+        literal = self.invoke("offer", "O", "-", data="-")
+        self.assertEqual(json.loads(literal.stdout)["reply"], "-")
+        for args in (("request", "Y"), ("request", "Y", "two", "notes"), ("request", "../Y", "bad")):
+            self.assertEqual(self.invoke(*args).returncode, 2)
+        self.assertEqual(self.invoke("request", "--help").returncode, 0)
+
+    def test_reject_links_and_nonfiles(self):
+        other = self.folder.parent / "other"
+        other.mkdir(mode=0o700)
+        self.folder.symlink_to(other, target_is_directory=True)
+        self.reject("request", "X", "test")
+        self.assertEqual(list(other.iterdir()), [])
+        self.folder = other
+        db = other / "relay.sqlite3"
+        db.symlink_to(other / "missing")
+        self.reject("request", "X", "test")
+        db.unlink()
+        db.mkdir()
+        self.reject("request", "X", "test")
 
     def test_stdin_and_private_database(self):
         self.assertEqual(self.invoke("request", "X", "-").returncode, 2)

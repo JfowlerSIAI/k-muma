@@ -53,15 +53,17 @@ def arguments():
         if action in ("take", "reply", "ack"):
             cmd.add_argument("run_id", metavar="RUN-ID")
         if action in ("request", "offer", "reply", "ack", "revise"):
-            cmd.add_argument("text")
+            cmd.add_argument("text", nargs=argparse.REMAINDER, help="one note, or - to read stdin")
     args = parser.parse_args()
     for key in ("id", "run_id"):
         if hasattr(args, key) and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", getattr(args, key)):
             parser.error("use a short ID like T17 or travel-2026-12-25")
-    if getattr(args, "text", None) == "-":
-        args.text = sys.stdin.read()
-    if hasattr(args, "text") and not args.text.strip():
-        parser.error("provide a nonempty note")
+    if hasattr(args, "text"):
+        if len(args.text) != 1:
+            parser.error("supply one quoted note or use - for stdin")
+        args.text = sys.stdin.read() if args.text[0] == "-" else args.text[0]
+        if not args.text.strip():
+            parser.error("provide a nonempty note")
     return args
 
 
@@ -97,10 +99,10 @@ def exchange(db, a):
     if a.action == "show":
         return note
     if a.action in ("request", "offer"):
-        if note["request"] is None and note["reply"] is None:
+        if note["status"] == "closed":
             raise ValueError("retired ID")
-        if note["request"] != new[1] or (a.action == "offer" and note["reply"] != new[2]):
-            raise ValueError("ID already used for a different note")
+        if note["rev"] != 1 or (note["status"], note["request"], note["reply"]) != new:
+            raise ValueError("ID already in use, read the current note with show")
         return note
 
     status, allowed = TRANSITIONS[a.action]
@@ -114,7 +116,8 @@ def exchange(db, a):
             raise ValueError("run ID does not match the claim")
         run, reply = a.run_id, a.text
     previous = (note["status"], note["run_id"], note["request"], note["reply"])
-    if 0 < a.rev == note["rev"] - 1 and (status, run, brief, reply) == previous:
+    # A successful take must mean this invocation acquired the claim.
+    if a.action != "take" and 0 < a.rev == note["rev"] - 1 and (status, run, brief, reply) == previous:
         return note  # Exact retry of the most recent change.
     if a.rev != note["rev"]:
         raise ValueError("stale revision, read the current note with show")
