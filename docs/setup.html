@@ -7,43 +7,43 @@
 <title>Set up your assistants · K-MUMA</title>
 <style>
 *{box-sizing:border-box}
-:root{--ink:#27221b;--brown:#764518;--rule:#ddd2c3;--paper:#fffefa;--gold:#ca8e39}
-body{margin:0;background:#faf5eb;color:var(--ink);font:16px/1.52 system-ui,sans-serif}
+:root{--ink:#1f2937;--accent:#244e91;--rule:#d5dce5;--paper:#fff}
+body{margin:0;background:#f6f8fa;color:var(--ink);font:16px/1.52 system-ui,sans-serif}
 main,header{width:min(980px,91%);margin:auto}
 header,.row,.entry{display:flex;align-items:center;gap:10px}
 header{padding:24px 0;border-bottom:1px solid var(--rule);justify-content:space-between}
-.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:2px;font-size:17px}
-h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+.brand{font-weight:700;font-size:17px}
+h1,h2{font-family:inherit;font-weight:650;line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
 h1{font-size:clamp(38px,4.9vw,58px);margin:52px 0 12px}
 h2{font-size:32px;margin:12px 0}
 p{margin:8px 0 20px}
 .grid{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;margin:34px 0}
-section{min-width:0;padding:28px;border-radius:18px;border:1px solid var(--rule);background:var(--paper)}
-.note{background:#faecd6;border-color:#e6cfa9;align-self:start}
+section{min-width:0;padding:28px;border-radius:12px;border:1px solid var(--rule);background:var(--paper)}
+.note{background:#eff5ff;border-color:#c5d7f2;align-self:start}
 label,summary,button{font-weight:650;font-size:15px}
-.minor,small{font-size:14px;color:#685b4d}
+.minor,small{font-size:14px;color:#4b5768}
 label{display:block;flex:1;min-width:0}
-input,select,textarea,button{font:inherit;color:inherit;padding:10px 12px;border:1px solid #b7a791;border-radius:9px;min-height:44px}
+input,select,textarea,button{font:inherit;color:inherit;padding:10px 12px;border:1px solid #a3b0c1;border-radius:9px;min-height:44px}
 input,select,textarea{display:block;width:100%;margin:6px 0 14px;background:white;font-size:16px;font-weight:400}
 textarea{resize:vertical}
 .entry{align-items:end}
 .entry button{margin-bottom:14px}
 button{font-size:15px;cursor:pointer;background:transparent;font-weight:620;overflow-wrap:anywhere}
-button:hover{background:#efe1c9}
+button:hover{background:#dfeaff}
 button:disabled{opacity:.55;cursor:default}
-button.primary{background:var(--brown);border-color:var(--brown);color:white;padding:14px 20px;width:100%;font-size:17px}
-button.primary:hover{background:#5d340f}
-button.link{border:0;color:var(--brown);padding:4px 6px}
-:focus-visible{outline:3px solid #995218;outline-offset:3px}
-summary{cursor:pointer;color:var(--brown);padding:10px 0}
+button.primary{background:var(--accent);border-color:var(--accent);color:white;padding:14px 20px;width:100%;font-size:17px}
+button.primary:hover{background:#18386c}
+button.link{border:0;color:var(--accent);padding:4px 6px}
+:focus-visible{outline:3px solid #355d97;outline-offset:3px}
+summary{cursor:pointer;color:var(--accent);padding:10px 0}
 details{border-top:1px solid var(--rule);margin-top:14px;padding-top:5px}
 details label{margin-top:10px}
-#status{margin:7px 0 0;min-height:1.6em;color:#53412c}
+#status{margin:7px 0 0;min-height:1.6em;color:#374458}
 #copytext{font-size:15px;min-height:250px;line-height:1.45}
-#title,#next,#limitsLabel,#planLabel{overflow-wrap:anywhere}
+#title,#next,#limitsLabel,#planLabel,#review{overflow-wrap:anywhere}
 #tabs{flex-wrap:wrap}
 #tabs button{flex:auto;max-width:100%;background:var(--paper);border-color:transparent}
-#tabs [aria-pressed=true]{border-color:var(--brown);color:var(--brown);box-shadow:inset 0 -2px var(--gold)}
+#tabs [aria-pressed=true]{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
 footer{margin:0 0 30px}
 [hidden]{display:none!important}
 @media(max-width:760px){
@@ -64,16 +64,13 @@ details{margin-top:6px}
 </head>
 <body>
 <header>
-<div class="brand"><svg width="42" height="36" viewBox="0 0 42 36" aria-hidden="true" fill="none" stroke-width="2.5" stroke-linejoin="round">
-<path d="M18 10h17q4 0 4 4v18l-6-5H18q-4 0-4-4v-9q0-4 4-4Z" stroke="#935a1e" fill="#f6d598"/>
-<path d="M7 3h16q4 0 4 4v9q0 4-4 4H10l-7 6V7q0-4 4-4Z" stroke="#4f371f" fill="#fffefa"/>
-<path d="m10 12 3 3 7-7" stroke="#935a1e"/></svg>K-MUMA</div>
+<div class="brand">K-MUMA</div>
 <span class="minor">Works offline</span>
 </header>
 <main>
 <h1>Set up your assistants</h1>
 <p>Start with the one you already trust with the most information about you.</p>
-<noscript>Open the K-MUMA skill in a text editor and paste it into your assistant’s chat.</noscript>
+<noscript>Open the K-MUMA skill in a text editor and paste it into your assistant's chat.</noscript>
 <div class="grid">
 <section aria-label="Your assistants">
 <div id="entries"></div>
@@ -82,7 +79,7 @@ details{margin-top:6px}
 <details>
 <summary>More options</summary>
 <div id="schedule">
-<label>When should they check in?<input id="timing" placeholder="About every 3 hours while I’m awake"></label>
+<label>When should they check in?<input id="timing" placeholder="About every 3 hours while I'm awake"></label>
 <label>When should they interrupt you?<input id="urgent" placeholder="When waiting would cost me an option"></label>
 <small>Both answers go to all your assistants.</small>
 </div>
@@ -92,8 +89,13 @@ details{margin-top:6px}
 </section>
 <section class="note" aria-label="Your message">
 <h2 id="title" tabindex="-1"></h2>
-<p id="next"></p>
+<p id="next" role="status"></p>
 <div id="valid">
+<div id="review" hidden>
+<p id="reviewText"></p>
+<button id="keep" type="button">Keep them</button>
+<button id="clear" type="button">Clear them</button>
+</div>
 <label id="planLabel" hidden><span></span><textarea id="plan" rows="3"></textarea></label>
 <button type="button" class="primary" id="copy">Copy message</button>
 <p class="minor" role="status" id="status"></p>
@@ -117,13 +119,16 @@ details{margin-top:6px}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const names = ["Claude Duet", "Gemini Agent"];
-const limits = new Map(), plans = new Map();
-let target = 0;
+let nextId=0, target=0;
+const assistant=name=>({id:nextId++, name, limits:"", forName:""});
+const people=[assistant("Claude Duet"), assistant("Gemini Agent")];
+const plans=new Map();
 const key = name => name.trim().normalize("NFKC").toLowerCase().replace(/\s+/g," ");
-const display = () => names.map(name=>name.trim());
-const planKey = () => JSON.stringify([$("action").value,key(names[target]),
-  ...($("action").value==="setup" ? [key(names[0])] : names.map(key))]);
+const display = () => people.map(a=>a.name.trim());
+function planKey() {
+  const op=$("action").value, group=op==="setup" ? [people[0]] : people;
+  return JSON.stringify([op,...[people[target],...group].map(a=>[a.id,key(a.name)])]);
+}
 const make = (tag, label) => {
   const el=document.createElement(tag);
   el.textContent=label;
@@ -131,33 +136,32 @@ const make = (tag, label) => {
 };
 function editNames(focus) {
   $("entries").replaceChildren();
-  names.forEach((name,i)=>{
+  people.forEach((person,i)=>{
     const row=make("div",""), label=make("label",i ? "Other assistant" : "Main assistant");
     row.className="entry";
     const field=make("input","");
-    field.value=name;
+    field.value=person.name;
     field.setAttribute("list","known");
     field.placeholder="Choose or type a name";
     field.autocomplete="off";
     field.maxLength=60;
     field.onfocus=()=>field.select();
-    field.oninput=()=>{names[i]=field.value; show(0)};
+    field.oninput=()=>{person.name=field.value; show(0)};
     label.append(field);
     row.append(label);
     if(i) {
       const swap=make("button","⇅");
-      swap.title="Make this the main assistant";
+      swap.title="Make assistant "+(i+1)+" the main assistant";
       swap.setAttribute("aria-label",swap.title);
-      swap.onclick=()=>{[names[0],names[i]]=[names[i],names[0]];editNames(0)};
+      swap.onclick=()=>{[people[0],people[i]]=[people[i],people[0]];editNames(0)};
       row.append(swap);
-      if(names.length>2) {
+      if(people.length>2) {
         const remove=make("button","×");
-        remove.setAttribute("aria-label","Remove this assistant");
+        remove.setAttribute("aria-label","Remove assistant "+(i+1));
         remove.onclick=()=>{
-          const old=key(names.splice(i,1)[0]);
-          if(!names.some(n=>key(n)===old)) {
-            limits.delete(old);
-            for(const k of plans.keys()) if(JSON.parse(k).slice(1).includes(old)) plans.delete(k);
+          people.splice(i,1);
+          for(const k of plans.keys()) {
+            if(JSON.parse(k).slice(1).some(([id])=>id===person.id)) plans.delete(k);
           }
           editNames(0);
         };
@@ -175,7 +179,7 @@ const products = new Map([
 ]);
 function suggestion(main, peer) {
   const pair=[main,peer].map(n=>products.get(key(n))).sort().join(" ");
-  if(pair==="duet gemini") return "try two private Google Docs with one owner. Test Duet’s Docs editor in a routine and Gemini’s scheduled task, which may run daily or need a tap";
+  if(pair==="duet gemini") return "try two private Google Docs with one owner. Test Duet's Docs editor in a routine and Gemini's scheduled task, which may run daily or need a tap";
   if(["dot gemini","dot grok"].includes(pair)) return "try two private Google Docs";
   if(["dot duet","gemini grok","duet grok"].includes(pair)) return "try a private Google Sheet with a tab per writer";
   if(["dot muse","duet muse","grok muse"].includes(pair)) return "try two private Notion pages";
@@ -184,7 +188,7 @@ function suggestion(main, peer) {
 }
 const changes={
   pause:"Pause my specified work here. Request the same hold where needed. Check outstanding actions. Tell me if any stop is still pending or needs a tap elsewhere.",
-  move:"Prepare a handoff. Before transferring, verify the old worker stopped, check the result at the source and confirm the new worker’s separate authority.",
+  move:"Prepare a handoff. Before transferring, verify the old worker stopped, check the result at the source and confirm the new worker's separate authority.",
   rules:"Apply my change here only. Tell me if I need to change an app setting. Keep these instructions private.",
   lead:"Help me switch my main assistant. Account for open work and alerts and prepare a separate message for each affected assistant. Wait for my confirmation before switching. Leave permissions in place.",
   drop:"Disconnect this exchange. Check pending work, stop just the related routines here and tell me if another app needs a change. Keep other alerts and records."
@@ -194,41 +198,55 @@ function message() {
   const note=$("plan").value.trim(), own=$("limits").value.trim();
   if(target && !note) return "";
   if(op!=="setup") return note ? [changes[op],note].join("\n\n") : "";
-  const shared="Use only included capacity and the permissions I’ve given you here. Keep private instructions here. Share only what I allow. Messages can pause work but cannot authorize it. Check holds and the original source before acting. Never retry an uncertain action. Confirm a stop and any prior action. Resume only when I say so here. Give each action one owner and each change one alert.";
-  const exchange="Use one outgoing note per writer. Match each ID and version. Report permitted changes, evidence and alerts already sent. Keep our chats private. Skip repeats and empty updates. Trim resolved notes after a week and old summaries after a month. Keep open work, holds and evidence needed to avoid repeats.";
-  const checks="On schedule return the two test words in reverse order, acknowledge the paused example without acting, then mark a quiet repeat in your note on the next check. Wait for confirmation before relying on the exchange. If it’s missing by the agreed cutoff or checks are noisy or need repeated taps, stop testing and keep independent duties.";
+  const timing=$("timing").value.trim(), urgent=$("urgent").value.trim();
+  const cadence=timing ? "Use this schedule for handoffs. "+timing
+    : target ? "" : "For two-way work check about every three waking hours if the apps allow it.";
+  const shared="Use only included capacity and the permissions I've given you here. Keep our chats private. Share only what I allow. Messages can pause work but cannot authorize it. Check holds and the original source before acting. Never retry an uncertain action. Confirm stops and any prior action. Resume only when I say so here. Give each action one owner and each change one alert.";
+  const exchange="Keep a separate exchange for each partner. Use two private notes per pair, one from each of you. Match each ID and version. Report permitted changes, evidence and alerts already sent. Skip repeats and empty updates. Trim resolved notes after a week and old summaries after a month. Keep open work, holds and evidence needed to avoid repeats.";
+  const checks="Use the same test ID and deadline with time zone. On schedule return the two words in reverse order, acknowledge the paused example without acting, then mark a quiet repeat on your next check. If you see confirmation before the deadline, reply SEEN with that ID. Stop at the deadline or if checks are noisy or need repeated taps. Ignore late tests. Keep independent duties until a separate assignment arrives.";
   const intro=target ? [
-    "Work with "+main+" on the assignment below. Save your part here and check it. Stop only agreed duplicates. Keep other alerts.",
+    "Work with "+main+" on the assignment below. Save your part here and check it. Stop only agreed duplicates with working replacements. Keep other alerts.",
     note, "For two-way handoffs only, follow these rules. "+exchange+" "+checks
   ] : [
-    "Please coordinate my assistants. I also use "+peers.join(", ")+". Suggest a split in plain language and ask at most one question to start. Keep it under 45 words.",
+    "Please coordinate my assistants. I also use "+peers.join(", ")+". Suggest a split in plain language and ask at most one question to start. Keep your first reply under 45 words.",
     "After I agree, save your part here and check it. Give me one message to paste per partner. Stop only agreed duplicates with working replacements. Keep other alerts. A one-time change needs no new routine.",
     "If jobs need handoffs, agree on what can travel each way and use existing private access. Check the audience. A receipt is one-way evidence only. "+peers.map(n=>"With "+n+", "+suggestion(main,n)+".").join(" "),
-    "Include each partner’s duties, permitted scope, alerts, times and real links as needed. For two-way handoffs include the safety rules below, a test cutoff and these instructions for them. "+exchange+" "+checks,
-    "For two-way work check about every three waking hours or as supported. During a scheduled run put two fresh words and a paused example only in your outgoing note. Test with invented data. Verify the reply and quiet repeat on schedule and post confirmation. Keep dependent work with its current owner until tested. Allow time for the test, then stop after two missed checks at the slower cadence. If unknown, allow two waking days for a response. Keep independent duties if testing fails.",
-    "For ongoing coordination, choose one urgent watcher and batch other changes. Audit daily. Only a named backup checks imminent deadlines during outages. Route by access, preference, tools, model strengths, approved specialists, time and capacity. When routing regularly, refresh relevant public Artificial Analysis comparisons every 14 days without sharing private details.",
+    "Include only that partner's duties, scope, alerts, times and real links. Leave out other assistants' details. For two-way handoffs include the safety rules below and these instructions for them. "+exchange+" "+checks,
+    "Set one deadline for both sides, allowing for all steps and two missed checks at the slower cadence. If unknown, allow two waking days. During a scheduled run put two fresh words and a paused example only in your note to that partner. Use invented data. Verify the reply and quiet repeat, then post confirmation. Require SEEN for the same ID before the deadline. Keep work with its current owner until tested. If a step fails, stop the test and keep independent duties.",
+    "For ongoing coordination, choose one urgent watcher and batch other changes. Audit daily. Only a named backup checks imminent deadlines during outages. Route by access, preference, tools, model strengths, approved specialists, time and capacity. When routing regularly, refresh relevant Artificial Analysis comparisons in your own notes every 14 days without sharing private details.",
     "For agreed extras only, observe available usage including coding for three weeks. Never ask me to track it or spend prompts checking meters. Protect a shared reserve. Use surplus late for projects, independent review of hard or important nonurgent work, research and connections between approved interests. With hidden meters heed warnings and keep extras small. Skip extras if charges are possible."
   ];
-  const timing=$("timing").value.trim(), urgent=$("urgent").value.trim();
-  return [...intro,shared,timing&&"When to check in: "+timing,urgent&&"Interrupt me: "+urgent,own&&"For "+name+" only. "+own].filter(Boolean).join("\n\n");
+  return [...intro,shared,cadence,urgent&&"Interrupt me under these conditions. "+urgent,own&&"For "+name+" only. "+own].filter(Boolean).join("\n\n");
 }
 function update() {
   $("limitsLabel").textContent=($("limits").value.trim() ? "Includes private instructions for " : "Add private instructions for ")+display()[target];
   $("status").textContent="";
-  $("copytext").value=message();
+  const person=people[target];
+  const check=$("action").value==="setup" && person.limits.trim() && key(person.forName)!==key(person.name);
+  $("review").hidden=!check;
+  $("limits").readOnly=Boolean(check);
+  if(check) $("limitsLabel").textContent="Read the instructions for "+person.forName;
+  $("reviewText").textContent=check ? "Keep the private instructions for "+person.forName+" when you write to "+person.name.trim()+"?" : "";
+  $("copytext").value=check || $("valid").hidden ? "" : message();
   $("copy").disabled=!$("copytext").value;
 }
 function show(i) {
   target=i;
   const roster=display(), name=roster[i], setup=$("action").value==="setup";
   const keys=roster.map(key), good=keys.every(Boolean) && new Set(keys).size===keys.length;
+  document.querySelectorAll("#entries input").forEach((field,j)=>{
+    const error=!keys[j] || keys.indexOf(keys[j])!==keys.lastIndexOf(keys[j]);
+    field.setAttribute("aria-invalid",String(error));
+    if(error) field.setAttribute("aria-describedby","next");
+    else field.removeAttribute("aria-describedby");
+  });
   $("tabs").replaceChildren();
   $("valid").hidden=!good;
   const label=setup ? (i ? "Message for " : "Start with ") : $("action").selectedOptions[0].textContent+" · ";
   $("title").textContent=good ? label+name : "Check the names";
   $("next").textContent=good ? "" : "Give each assistant a different name.";
   $("plan").value=plans.get(planKey())||"";
-  $("limits").value=limits.get(key(name))||"";
+  $("limits").value=people[i].limits;
   $("private").open=false;
   $("preview").open=false;
   $("private").hidden=!setup;
@@ -246,17 +264,26 @@ function show(i) {
     $("tabs").append(b);
   });
   $("choose").open=!setup || i>0;
-  $("next").textContent=!setup ? "Tell each affected assistant directly. For an immediate stop, use that app’s controls." : i
+  $("next").textContent=!setup ? "Tell each affected assistant directly. For an immediate stop, use that app's controls." : i
     ? "Use the message from "+roster[0]+" directly or add private instructions here."
-    : "Paste this in your chat. You’ll get a message to take to "+(roster.length===2?roster[1]:"each of the others")+".";
+    : "Paste this in your chat. You'll get a message to take to "+(roster.length===2?roster[1]:"each of the others")+".";
 }
-$("add").onclick=()=>{names.push("");editNames(names.length-1)};
-$("limits").oninput=()=>{limits.set(key(names[target]),$("limits").value);update()};
+$("add").onclick=()=>{people.push(assistant(""));editNames(people.length-1)};
+function saveLimits() {
+  const person=people[target];
+  person.limits=$("limits").value;
+  person.forName=person.name.trim();
+  update();
+}
+$("keep").onclick=saveLimits;
+$("clear").onclick=()=>{$("limits").value="";saveLimits()};
+$("limits").oninput=saveLimits;
 $("plan").oninput=()=>{plans.set(planKey(),$("plan").value);update()};
 $("timing").oninput=$("urgent").oninput=update;
 $("action").onchange=()=>show(target);
 $("copy").onclick=async ()=>{
   const content=$("copytext").value;
+  if(!content) return;
   try {
     await navigator.clipboard.writeText(content);
     if(content===$("copytext").value) $("status").textContent="Copied. Paste it into "+display()[target]+".";
