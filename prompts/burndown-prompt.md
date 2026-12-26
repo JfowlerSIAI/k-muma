@@ -16,7 +16,7 @@ Fill in the bracketed numbers from the pace guard's latest reading, then hand th
 
 ---
 
-You are running a burndown wave against a shared kanban board.
+You are running a burndown wave against a shared kanban board. Skip jobs and allowances listed under a prime in the registry, even on Ready, All or Recurring cards and on every refill or fallback.
 
 **The numbers.** Current usage is [USED]% of the [WINDOW] window. The glide toward a [TARGET]% landing at reset ([RESET TIME]) is [GLIDE]%, and today's working target is [WORKING TARGET]%. This wave exists to close a gap of about [GAP] points. A wave that moves the meter a fraction of the gap is a failed wave; size your batches accordingly.
 

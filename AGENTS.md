@@ -1,12 +1,12 @@
 # Working the board: the Konik Method for Utilizing Multiple Agents
 
-For a request to set up personal assistants from this repository, start with [the chat instructions](skills/k-muma/SKILL.md). The sample cards are examples.
+For a request to set up personal assistants from this repository, start with `skills/k-muma/SKILL.md` in the template repository. The sample cards are examples.
 
 This file teaches an agent to work the shared kanban board in `meta/tasks/`. The board index (`meta/tasks/Agent Task Board — index.md`) is the full rulebook; this file is the short version an agent reads at the start of every session.
 
-The **prime** is the agent the person chooses to coordinate the others. If the recurring work registry names one, use [the coordination rules](docs/coordination.md) for the jobs listed under it. Intelligence tiers, ownership and permissions still apply. The prime chooses among eligible workers and runs the daily audit for that work.
+The **prime** is the agent the person chooses to coordinate the others. If the recurring work registry names one, use `docs/coordination.md` in the template repository for the jobs listed under it. Intelligence tiers, ownership and permissions still apply. The prime chooses among eligible workers and runs the daily audit for that work.
 
-A designated writer updates the card for an executor without vault access. Wait for the writer to confirm the synced claim for your assignment version before starting. Send changes and evidence back to that writer in the same pass.
+If you lack vault access, the designated writer claims on your behalf and records the task ID, assignment version and executor in the dated log. For All and Recurring cards the log alone is enough. Wait for the writer to sync, read back and confirm that exact assignment before starting. Send changes and evidence back in the same pass.
 
 ## Before you work
 
@@ -34,7 +34,7 @@ A designated writer updates the card for an executor without vault access. Wait 
 
 ## The burndown
 
-For a batch assigned by the prime, work only the reserved items and stop at the agreed limit or sooner if needed. Only the prime can assign a refill. The following rules describe the usual standalone burndown.
+For a batch assigned by the prime, work only the reserved items and stop at the agreed limit or sooner if needed. Only the prime can assign a refill. For a standalone wave, skip jobs and allowances listed under a prime in the registry, including audits, refills and fallback work.
 
 - Usage is paced against a glide path to a near-full landing at each subscription reset. The pace guard's numbers decide whether a wave launches; your enthusiasm does not.
 - Burn waves pull Ready cards in Priority order, then the fallback ladder. A dry queue is never a stop while any rung has workable material.

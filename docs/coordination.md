@@ -20,11 +20,11 @@ git archive --format=zip -o k-muma-gemini.zip HEAD:skills/k-muma
 
 ## When the prime runs the board
 
-List the prime, its jobs and one spending plan per allowance on the existing registry. It handles the daily audit and human agenda for that work. Confirm replacement schedules before retiring duplicates or switching off an old pace guard. Replace All on the audit card only if the prime covers the whole board. Leave independent work alone.
+List the prime, its jobs and one spending plan per allowance on the existing registry. It handles the daily audit and human agenda for that work. Confirm replacement schedules before retiring duplicates or switching off an old pace guard. Replace All on the audit card only if the prime covers the whole board. Otherwise the other agents audit just the remaining cards. Standalone waves skip all jobs and allowances listed under the prime.
 
 One agent with vault access records each coordinated outcome. It can be the prime or a designated board writer. Record only work that belongs on this board. Keep personal instructions, tests and messages out of the cards. If no writer is available, keep board assignments with their current owners. Hold new handoffs.
 
-**Before a partner starts**, the writer records the executor in Claimed by, adds Claimed at, sets In progress, then syncs and reads back the accepted claim. For All or Recurring work, use the dated log entry instead. Send the partner the agreed task ID and version only after verifying the claim or entry. The partner waits for that confirmation and sends changes and evidence straight back to the writer. If the writer goes offline, keep results until it can reconcile them.
+**Before a partner starts**, the writer records the executor in Claimed by, adds Claimed at and sets In progress. Put the task ID, assignment version and executor in the dated log, for example `2026-01-05 T17 v1 Gemini claimed the train check`. For All or Recurring work use the log alone. Sync, read back the latest claim and confirm all three with the partner. Repeat for a changed assignment. The partner waits for that confirmation and sends changes and evidence straight back to the writer. If the writer goes offline, keep results until it can reconcile them.
 
 For a coordinated claim with no progress in 24 hours, confirm the executor stopped and check the source. Record completed actions. Return unfinished work to Ready only if safe to retry. Otherwise use Waiting with a Blocked reason. The usual stale-claim rule still applies to the rest of the board.
 
@@ -40,7 +40,7 @@ Keep the board's Intelligence and Owner rules. The prime can use the [routing gu
 
 ## A handoff
 
-The prime keeps the link between the card and the exchange privately. In the two outgoing notes, a request and reply can be this short.
+The prime keeps the exchange links private. Use a short ID that reveals nothing about the job. In the two outgoing notes, a request and reply can be this short.
 
 ```text
 T17 v1   Duet to Gemini     Claim confirmed. Check the last train. No booking. Due 15:30 ET.
@@ -49,7 +49,7 @@ T17 v1   Gemini to Duet     Missed by 20 min. Coach at 22:40. Operator link. No 
 
 The prime checks the evidence and gives the person one answer. A sent alert gets a time. A changed request gets a new version. A reply to an older version can still contain evidence of an action. Check before trying again. If the source is private, agree on a smaller reply or let the assistant with access finish directly.
 
-For a shared folder, use one note per writer outside `meta/tasks/`. Check the folder's actual audience. Editing conventions do not limit what an app can read.
+In a shared folder, give each pair its own two notes outside `meta/tasks/`, one per writer. Check the folder's actual audience. Editing conventions do not limit what an app can read.
 
 ## Changes
 

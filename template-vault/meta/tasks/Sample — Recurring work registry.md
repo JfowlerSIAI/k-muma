@@ -22,11 +22,11 @@ Each agent lists its routines, its subscription reset day, and which kind each r
 
 ## Coordination (optional)
 
-If one agent coordinates the others, name it here. List the board writer, job and alert owner for each routine, one spending plan per allowance and any backup for urgent work. Keep personal permissions in each agent's own account.
+If one agent coordinates the others, name it here with the jobs and allowances it manages. Standalone waves skip those. List the board writer, job and alert owner for each routine, one spending plan per allowance and any backup for urgent work. Keep personal permissions in each agent's own account.
 
 ## Registered routines (sample)
 
-- **Audit the board every day** — Owner All + Recurring — burndown-eligible. See the audit card.
+- **Audit the board every day** — Owner All + Recurring — burndown-eligible for work outside the prime's list. See the audit card.
 - **Pace guard checks** — Owner Orchestrator + Recurring — fixed-time.
 
 ## Reset days (sample placeholders)

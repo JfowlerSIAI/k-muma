@@ -25,4 +25,4 @@ Last update: 2026-01-05
 
 ## Log
 
-The prime logs one daily audit for the work it coordinates. Otherwise each agent logs its own. The log is the completion record; the shared Status never flips for one agent's audit.
+The prime logs one daily audit for the jobs listed under it in the registry. Other agents audit only the remaining work and log their own checks. The log is the completion record; the shared Status never flips for one agent's audit.
