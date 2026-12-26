@@ -12,7 +12,8 @@ formulas:
   later: 'formula.dated && note["Deferred until"] > today()'
   verified: >-
     Verified.isType("date") && Verified.toString().length == 10 && Verified <= today() &&
-    note["Verified against"] != null && !note["Verified against"].toString().trim().isEmpty()
+    (note["Verified against"].isType("string") || note["Verified against"].isType("link")) &&
+    !note["Verified against"].toString().trim().isEmpty()
   Check: >-
     if(note["Deferred until"] != null && !formula.dated, "Check deferral date",
     if(!formula.verified, "Needs verification",
@@ -46,6 +47,8 @@ views:
     order:
       - file.name
       - formula.Check
+      - Status
+      - Summary
       - Owner
       - Verified
       - Verified against

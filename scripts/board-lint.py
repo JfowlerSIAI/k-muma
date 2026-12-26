@@ -9,8 +9,8 @@ Checks every .md card (except the board index and the card template) for:
   - Summary present and non-empty
   - Effort in S/M/L/XL and Intelligence in High/Medium/Low when present
   - Blocked reason present when Status is Blocked on Human or Waiting
-  - verification stamps and YYYY-MM-DD dates on cards in the human lane
-Exit code 0 when clean, 1 when any card fails.
+  - YYYY-MM-DD dates on cards in the human lane
+Missing verification is a warning. Exit code 1 only when a card fails.
 """
 import re
 import sys
@@ -26,6 +26,22 @@ INTELLIGENCE = {"High", "Medium", "Low"}
 SKIP = {"Agent Task Board — index.md", "card-template.md"}
 
 
+def scalar(key, value):
+    # A quoted source like "#412 on the tracker" is text, not a comment.
+    quoted = re.fullmatch(r"""(["'])(.*)\1(?:\s+#.*)?""", value)
+    if quoted:
+        return quoted.group(2).strip()
+    value = re.split(r"(?:^|\s)#", value, 1)[0].strip()
+    if value.lower() in ("~", "null"):
+        return ""
+    if key == "Verified against" and (
+        value.lower() in ("true", "false") or value.startswith(("[", "{"))
+        or re.fullmatch(r"[+-]?\d+(\.\d+)?", value)
+    ):
+        return ""
+    return value
+
+
 def parse_frontmatter(text):
     if not text.startswith("---\n"):
         return None
@@ -35,25 +51,24 @@ def parse_frontmatter(text):
     fields = {}
     current = None
     for line in text[4:end].splitlines():
-        m = re.match(r"^([A-Za-z ]+):\s*(.*)$", line)
+        m = re.match(r"""^(["']?)([A-Za-z ]+)\1:\s*(.*)$""", line)
         if m:
-            current = m.group(1).strip()
-            fields[current] = m.group(2).strip()
-        elif line.startswith("- ") and current:
-            fields[current] = (fields.get(current, "") + " " + line[2:].strip()).strip()
+            current = m.group(2).strip()
+            fields[current] = scalar(current, m.group(3).strip())
+        elif line.lstrip().startswith("- ") and current == "Owner":
+            fields[current] = (fields[current] + " " + line.lstrip()[2:].strip()).strip()
     return fields
 
 
-def check_agenda(fields, problems):
-    source = fields.get("Verified against", "").strip("\"' ").lower()
-    if source in ("", "~", "null", "[]", "{}") or source.startswith("#"):
-        problems.append("Verified against needs the source checked")
+def check_agenda(fields, problems, warnings):
+    missing = [key for key in ("Verified", "Verified against") if not fields.get(key)]
+    if missing:
+        warnings.append(f"Needs verification. Missing {' and '.join(missing)}.")
+    dates = {}
     for key in ("Verified", "Deferred until", "Do by", "Last update"):
-        raw = fields.get(key, "").split(" #", 1)[0].strip()
-        if not raw and key != "Verified":
+        raw = fields.get(key)
+        if not raw:
             continue
-        if len(raw) >= 2 and raw[0] in "\"'" and raw[0] == raw[-1]:
-            raw = raw[1:-1]
         try:
             day = date.fromisoformat(raw)
             if day.isoformat() != raw:
@@ -61,11 +76,15 @@ def check_agenda(fields, problems):
         except ValueError:
             problems.append(f"{key} needs a date in YYYY-MM-DD format")
         else:
+            dates[key] = day
             if key == "Verified" and day > date.today():
                 problems.append("Verified cannot be in the future")
+    verified, deferred = dates.get("Verified"), dates.get("Deferred until")
+    if verified and deferred and verified < deferred <= date.today():
+        warnings.append("Recheck source now that the deferral has ended.")
 
 
-def lint(path):
+def lint(path, warnings=None):
     fields = parse_frontmatter(path.read_text(encoding="utf-8"))
     if fields is None:
         return ["no parseable frontmatter"]
@@ -86,7 +105,7 @@ def lint(path):
     if status in ("Blocked on Human", "Waiting") and not fields.get("Blocked reason"):
         problems.append(f"{status} card has no Blocked reason")
     if status in ("Blocked on Human", "Human to do"):
-        check_agenda(fields, problems)
+        check_agenda(fields, problems, warnings if warnings is not None else [])
     return problems
 
 
@@ -94,17 +113,22 @@ def main():
     folder = Path(sys.argv[1] if len(sys.argv) > 1 else "meta/tasks")
     failed = 0
     checked = 0
-    for card in sorted(folder.glob("*.md")):
+    for card in sorted(folder.rglob("*.md")):
         if card.name in SKIP:
             continue
         checked += 1
-        problems = lint(card)
-        if problems:
-            failed += 1
-            print(f"{card.name}:")
+        warnings = []
+        problems = lint(card, warnings)
+        if problems or warnings:
+            print(f"{card.relative_to(folder)}:")
             for p in problems:
                 print(f"  - {p}")
-    print(f"\n{checked} cards checked, {failed} failing")
+            for warning in warnings:
+                print(f"  - Warning: {warning}")
+        if problems:
+            failed += 1
+    noun = "card" if checked == 1 else "cards"
+    print(f"\n{checked} {noun} checked, {failed} failing")
     return 1 if failed else 0
 
 

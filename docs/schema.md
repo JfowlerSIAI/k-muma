@@ -22,7 +22,7 @@ Every card is a Markdown file in the board folder. The filename is the card's ti
 
 Both human views use Status, so an agent can keep ownership while waiting for a decision. A future **Deferred until** date moves the card to **Deferred**. A card you write yourself stays visible even if you haven't checked its source yet.
 
-Check flagged cards in **Needs verification** before asking anyone to act. Recheck the source when a deferral ends. The linter checks both stamps and reads dates from the original text because Obsidian can adjust impossible dates. Use YYYY-MM-DD. If you rename the human statuses, update the filters and the linter too.
+Check flagged cards in **Needs verification** before asking anyone to act. Recheck the source when a deferral ends. The linter warns about missing verification. A malformed date or a future verification date fails the check. Use YYYY-MM-DD. Obsidian can adjust impossible dates, so the linter reads the original text. If you rename the human statuses, update the filters and the linter too.
 
 Rating anchors: **Effort** S is under an hour of agent work, M is a sitting, L is a multi-session build, XL is a project in its own right. **Intelligence** High is ambiguous or expensive to get wrong, Medium is a known method with judgment in it, Low is mechanical and checkable by count or diff.
 
