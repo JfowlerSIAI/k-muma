@@ -18,7 +18,7 @@ A designated writer updates the card for an executor without vault access. Wait 
 - Claim before you work: set **Claimed by** and **Claimed at**, flip **Status** to In progress, push, and re-read the card before starting. Exception: cards owned by **All** or **Recurring** are never claimed by flipping the shared Status; log your dated line on the card instead.
 - Routing follows **Intelligence** first, **Owner** second. High goes to the strongest reasoning agent, Medium to the workhorse agents, Low to scripts. Do not take a card outside your tier when a routed agent is available.
 - The claim, the exact next step, and the results or blockers go on the card. Chat is not the record.
-- A claim older than 24 hours with no progress note is stale. The daily audit returns it to Ready by default. For a job coordinated by the prime, first confirm the worker stopped and check the source. Use Waiting with a Blocked reason if the outcome is uncertain.
+- A claim older than 24 hours with no progress note is stale. The daily audit returns it to Ready by default. For a job coordinated by the prime, check the source. Record completed work. Return unfinished work to Ready only if the worker stopped and a retry is safe. Otherwise use Waiting with a Blocked reason.
 
 ## Updating
 

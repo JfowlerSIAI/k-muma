@@ -57,7 +57,7 @@ For a shared folder, use one note per writer outside `meta/tasks/`. Check the fo
 - **Transfer.** Check the source, old claim and any action in flight. Until the previous executor has stopped, limit the replacement to research and drafts. Verify the successor's own permission.
 - **Change prime.** Confirm the new owner and any end date. Reconcile open commitments, notices and holds. Update partners separately, retire the old summary and retest changed connections. Leave private history and grants in place.
 - **Disconnect.** Resolve outstanding actions and stop only the affected exchanges. Revoke unwanted access in the app that granted it. Removing a note cannot withdraw information already read.
-- **Outage.** Partners keep their independent jobs. A named backup can check imminent commitments once daily within its existing access. On return the prime reconciles outstanding work before resuming.
+- **Outage.** Partners keep independent jobs and finish confirmed duties within their limits. Hold new handoffs and refills. A named backup can check imminent commitments once daily within its existing access. On return the prime reconciles outstanding work before resuming.
 
 Trim routine exchanges after a week and old summaries after a month. Keep commitments, holds, permissions and evidence needed to prevent repetition. Leave the original files and the board's history alone.
 
