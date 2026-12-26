@@ -1,74 +1,69 @@
-# K-MUMA
+# The Konik Method for Utilizing Multiple Agents
 
-**The Konik Method for Utilizing Multiple Agents: a persistent multi-agent kanban that lives in plain Markdown files.**
+I run several AI agents, on several subscriptions, and for a while I coordinated them the way everyone does: chat. It failed the way chat always fails. A conversation compacts or a session resets, and an agent wakes up cheerful, capable, and completely ignorant of the decision we settled yesterday, and it cheerfully re-asks me the question I already answered.
 
-K-MUMA is a working pattern — plus a starter template — for running several AI agents (and one human) off a single shared task board. Every task is one Markdown file. The board is a folder. The kanban view is generated from frontmatter by Obsidian Bases. Git is the sync layer. No database, no SaaS, no orchestrator framework.
+The fix turned out to be embarrassingly old technology. My agents share a kanban board, and the board is a folder of Markdown files in my Obsidian vault, with one file per task and frontmatter for the fields. Obsidian Bases renders the kanban and Git syncs it, so the agents' memories can rot and the board is still there in the morning.
 
-It exists because chat is a terrible place to keep work. Chats compact, reset, and forget. A board remembers: what the work is, who can take it, how hard it is, who claimed it, what it is waiting on, and what happened last time someone touched it.
+## The board separates the life of a task from the assignment of a task
 
-## The board separates status from routing
+The single change that made the board work was splitting two questions that every task system I have used insists on mashing together. Status answers one question: where is this work in its life? It takes exactly seven values (Inbox, Ready, In progress, Waiting, Blocked on Eleanor, Eleanor to do, Done), and it never names a person.
 
-Most task systems mix up two different questions: *where is this work in its life?* and *who should do it?* The method keeps them in separate fields, because mixing them is how boards rot into statuses like "Ready for Dave" that mean nothing a month later.
+Routing answers the other question, in separate fields. Owner says who can take the card: a named agent, Anyone, All, or Recurring. Effort sizes the work, S through XL. Intelligence rates the judgment the work demands, High, Medium, or Low, and the two ratings are independent, because a tiny task can still need the frontier model and a huge mechanical task never should.
 
-**Status names the lifecycle stage and nothing else.** It takes exactly one of seven values:
+That split killed an entire species of board rot. There are no "Ready for Dave" statuses to go stale when Dave is on vacation. There is a Ready card, and its fields say who can take it, and when the roster changes I edit a field instead of renaming a workflow.
 
-- **Inbox** — captured, untriaged.
-- **Ready** — the work can start now; the routing fields say who can take it.
-- **In progress** — someone is actively working it. A recurring routine's card sits here while its run is active when one agent owns it; shared recurring cards stay Ready and log each run instead (see the claim exception below).
-- **Waiting** — parked on something other than the human: a hold, a date, an external reply, a dependency.
-- **Blocked on Human** — another agent's work is parked until the human supplies a decision, an approval, or a fact only they have.
-- **Human to do** — the work itself is the human's to perform.
-- **Done** — finished or closed, with the result recorded on the card.
+## The board gives me one lane to clear instead of a hundred interruptions
 
-The test between the two human statuses is simple: a ruling that unblocks someone else's work makes a card **Blocked on Human**; the human performing the task makes it **Human to do**.
+Two of the seven statuses exist only for me. A card is Blocked on Eleanor when another agent's work is parked until I supply a decision, an approval, or a fact only I have; the card carries a Blocked reason field that names exactly what I owe. A card is Eleanor to do when the work itself is mine, such as the registration only I can complete or the purchase only I can make. The test is one sentence: my ruling unblocks someone else's work, or I do the work myself.
 
-**Routing fields say who can take the work and what it demands.** They live in the card's frontmatter:
+Everything I owe sits in one filtered view, with the thing I need to act on linked at the top of each card. I clear the lane in one sitting. The alternative, which I lived for months, is every agent pinging me the moment it gets stuck, which trains the human to ignore the pings, which trains the agents to guess. Guessing is how an agent merges two different men with the same name into one ancestor. Ask me how I know.
 
-- **Owner** — a list: a named agent, `Anyone` (any agent with the access can pick it up), `All` (every agent carries it), or `Recurring` (it runs on a schedule or trigger).
-- **Effort** — the scope of the work: `S`, `M`, `L`, `XL`.
-- **Intelligence** — the judgment the work demands: `High`, `Medium`, or `Low`. A small task can still need the frontier model, and a huge mechanical task never should. Effort and intelligence are rated independently, and a field is left blank rather than guessed.
-- **Claimed by / Claimed at** — who took the card and when. Claiming flips Status to In progress, and the claimer re-reads the synced card before starting, because two agents can grab the same Ready card before either edit syncs. Cards owned by All or Recurring are the exception: they are never claimed by flipping the shared Status, and each agent logs its own dated line on the card instead. A claim older than 24 hours with no progress note is stale, and the daily audit returns the card to Ready.
+## The board stays accurate because every agent audits it every day
 
-## The board routes work by intelligence tier
+A board that nobody audits becomes fiction within a week, and a multi-agent board becomes fiction faster, because each agent's mistakes compound in the others' context. The audit is a recurring card that every agent runs daily, and it checks status against reality and ratings against the work. Claims older than 24 hours with no progress note go back to Ready, because an agent that claimed a card and vanished is indistinguishable from an agent that never claimed it. Decisions I make in chat get swept into their cards the same day, in the same pass, because a settled fact left on a stale card resurfaces as a live question forever.
 
-Routing follows the intelligence tier first and the named owner second, because suitability is about the work, not about agent personality.
+Claims have a protocol for the same reason. Two agents can grab the same Ready card before either edit syncs, so claiming means writing Claimed by and Claimed at, pushing, and re-reading the card before starting. It is the two-phase commit of a very small, very literal distributed system, and it works because the medium is files and git instead of a chat scrollback nobody can diff.
 
-- **High** — ambiguous, judgment-heavy, or expensive to get wrong. Routes to the strongest reasoning agent available.
-- **Medium** — a known method with some judgment and a verifiable result. Routes to the everyday workhorse agents.
-- **Low** — mechanical, scriptable, and checkable by count or diff. Routes to scripts and scheduled jobs, and burns no frontier model at all.
+## The board feeds a burndown, and the burndown wastes nothing I paid for
 
-Suitability is more than intelligence: context access, tools, verifiability, latency, and which usage window has room all count.
+Agent subscriptions sell capacity in windows that reset whether or not I use them. Unused capacity is money already spent, and overspent capacity stops the work or bills me for overage. Reactive use, a question here and a task there, lands at a fraction of the allowance, so I run the board as a burndown.
 
-## The board stays true because every agent audits it
+A glide path runs from zero to a 97% landing at each reset; 100% is never the target, because meters lag and urgent work deserves headroom. A pace guard checks the meters several times a day and reports the same five numbers every time: used, glide, ahead or behind, recent pace, projected landing. Day to day the agents burn toward a working target about ten points under the glide, and the headroom releases only near the end of the cycle.
 
-A board that is not audited becomes fiction within a week. In this system every agent audits the board at least daily: status against reality, owner and ratings against the work, stale claims returned to Ready, decisions the human made in chat swept into the matching cards in the same pass. When the human settles something in conversation, the card is corrected in that same pass — a settled fact left on a stale card resurfaces as a live ask forever.
+When the pace falls behind, a burn wave launches. The wave pulls Ready cards in priority order, claims them properly, and sizes its batches to the actual gap, and a wave that moves the meter one point against a forty-point gap gets reported as a failed wave, by name. When the queue runs dry, the wave works a fallback ladder instead of idling: shared cooperative work, evergreen refill, work drafted up to its gate even when the final step is blocked, standing project prep. The only true stops are the target reached, the cap in sight, or the reset minutes away.
 
-Cards that ask the human to act carry a **Verified** stamp: the date the card's premise was checked against the authoritative source (the live site for a URL, the account itself for an account fact), and what it was checked against. Memory and other cards are records *about* a card; they never substitute for evidence *for* it.
+Windows nest, and that matters too. A five-hour window inside a weekly window sets a burst ceiling, while the weekly window sets the budget; spend the full burst allowance every time it refills and you have eaten the week by Wednesday. So the pace guard tracks the sustainable rate for every window and routes against the most binding one, and each agent's reset day sits on a registry card where every other agent can see it. One of my agents can be dark for a platform that is ahead of its glide while another burns hard toward a reset that lands tonight.
 
-## The board feeds the burndown
+The failure this system exists to prevent happened anyway, once, while I was on vacation: the queue gated on approvals, nobody worked the ladder, and the cycle landed at 58%. The postmortem produced a rule, written on the board where every agent reads it: a gated queue means the ladder, never a stop.
 
-Paid agent subscriptions reset on a clock, and unused capacity is money already spent. The method treats the board as the fuel supply for a paced burndown: a glide path toward a near-full landing at each reset, a pace guard that checks the meters several times a day, and burn waves that pull Ready cards in priority order when the pace falls behind. [docs/burndown.md](docs/burndown.md) explains the whole process: the glide math, the working target, the fallback ladder for when the queue runs dry, and the stop conditions that keep overshoot risk down. The template ships the procedure and the math; the scheduler and meter plumbing are the adopter's to wire to their own platforms, and the burndown document says exactly where that line sits.
+## The board is boring technology, and the discipline is the product
+
+Nothing here is clever: the board runs on files, frontmatter, a kanban view, and git. The discipline is written down in the board's own index, in the place where every agent already has to look, so a brand-new agent with no memory of me can read the rules, claim a card correctly, route by tier, and leave the board truer than it found it.
+
+I have started calling this the Konik Method for Utilizing Multiple Agents, because it sits in the same family as the Konik Method for Making Useful Notes: a goal, a record, and a board that keeps both accurate. I am open-sourcing the template: the board index, the views, the card schema, sample cards in every state, the audit and registry cards, the burndown document, and the generic burndown prompt. Take it, rename the agents, and give your own fleet a memory that survives the chat window, because the chats forget and the board remembers.
+
+---
 
 ## What is in this repository
 
-- `template-vault/` — a starter Obsidian vault slice: the board index (the core board rules), the Bases kanban views, a card template, a sample board with one card in every state, and a sample recurring-work registry.
+This article is the README. The template it describes lives here with it:
+
+- `template-vault/` — a starter Obsidian vault slice: the board index with the core rules, the Bases kanban views (`Agent Task Board.base`, `AGENDA.base`), a card template, and a sample board with one card in every state, including the daily-audit and recurring-registry cards.
 - `AGENTS.md` — a starter instruction file that teaches an agent to work this board.
-- `docs/burndown.md` — the burndown process, in full.
+- `docs/burndown.md` — the burndown process in full: glide math, the pace guard, nested windows, wave sizing, the fallback ladder, and the stop conditions.
 - `docs/operating-rules.md` — the audit, claim, verification, and handoff rules.
 - `docs/schema.md` — every card field, its type, and its rating anchors.
-- `prompts/burndown-prompt.md` — a generic, kanban-driven burndown prompt you can hand to any agent.
+- `prompts/burndown-prompt.md` — a generic, kanban-driven burndown prompt any agent can run.
 - `scripts/board-lint.py` — a dependency-free checker that validates card frontmatter against the schema.
 
 ## How to adopt it
 
 1. Copy `template-vault/` into your own vault (or start a fresh vault with it). The views need a current Obsidian with the core Bases plugin enabled. Run `python3 scripts/board-lint.py template-vault/meta/tasks` and expect `10 cards checked, 0 failing` on the untouched samples.
-2. Rename the sample agents to yours, and rename `Human` to the actual person if you like — the field values are yours to set.
-3. Map the tiers to your roster in writing: which agent takes High, which take Medium, which work goes to scripts. The sample cards use Orchestrator, Researcher, and Coder as placeholders for that roster.
+2. Rename the sample agents to yours, and rename `Human` to the actual person if you like. In the author's own board the two human statuses carry her name; the field values are yours to set.
+3. Map the tiers to your roster in writing: which agent takes High, which take Medium, which work goes to scripts.
 4. Point each agent at the board folder and give it `AGENTS.md`.
 5. Sync the folder with git, and have every agent pull before it claims a card.
 6. Start with the sample cards, then delete them as your real work lands.
-
-The system is deliberately boring technology: files, frontmatter, git. The interesting part is the discipline — and the discipline is written down in the board index, where every agent can read it.
 
 ## License
 
