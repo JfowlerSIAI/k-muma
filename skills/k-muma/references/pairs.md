@@ -1,6 +1,6 @@
 # Where to leave a request
 
-Choose the pair in either order. The person can use whichever assistant they prefer as prime. These are places to try on their accounts. A successful scheduled exchange determines what works.
+Choose the pair in either order. Either assistant can coordinate. These are places to try. A scheduled exchange tests delivery. When both apps use your account, a note alone can't identify which one wrote it. Each assistant checks its own authority and the original source before acting.
 
 ## Claude Duet and Gemini Agent
 
@@ -19,7 +19,7 @@ With the person's agreement, keep one working brief and pause only the duplicate
 
 | Pair | First choice | If that needs a tap each time |
 |---|---|---|
-| Dot + Gemini | Two private Docs. Test Dot's scheduled writes and a Gemini task. | Keep one source watch and one brief. |
+| Dot + Gemini | Try two private Docs. Test a scheduled run in each app. Start with one read-only check Gemini can do well. | Keep one source watch and one brief. |
 | Dot + Duet | Private Sheet, one tab per writer. Check both editors. | Have one review a draft when asked. |
 | Dot + Grok Bot | Two private Docs. Use one named Bot with the Docs app. | Keep one monitor and request a summary as needed. |
 | Dot + Muse | Two private Notion pages. | Muse can watch a public source while Dot handles private follow-up. |

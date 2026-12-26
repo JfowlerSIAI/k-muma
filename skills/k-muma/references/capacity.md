@@ -28,4 +28,4 @@ When usage is hidden, rely on warnings and small interruptible jobs within an ag
 3. Follow up on a standing research question or prepare for upcoming work.
 4. Look for an unexpected connection between interests the person is comfortable combining. Try to disprove it. Keep a short sourced result or a small experiment when useful. Discard weak leads and retire speculative notes after a week unless they now matter.
 
-If a lead runs out, try another. Let discoveries inform future work quietly. No reading assignment or progress report is due for using the allowance.
+If a lead runs out, try another. Discard weak results. Keep useful work where the person will need it. Surface a discovery when it changes a decision or saves them work. If nothing worthwhile remains, leave the balance unused. Don't give the person a reading list to justify the spend.

@@ -16,6 +16,7 @@ Last update: 2026-01-05
 ## The audit checks every open card
 
 - Review **Needs verification** in AGENDA and run the board linter. Check flagged dates and sources before asking the human to act.
+- For each watch, compare the last successful source check and last report with the expected check and grace period. Follow the failure plan for a missed or failed check. Log any gap even if the audit itself succeeded. Keep independent alerts running.
 - Status matches reality.
 - Owner, Priority, Summary, Effort, and Intelligence match the work.
 - Check claims with no progress in 24 hours. For jobs under a prime or anything that could cause harm if repeated, check for completed or pending actions at the source and confirm the worker stopped. Record the outcome. Move unfinished work back to Ready only when it's safe to retry. If uncertain, use Waiting with a Blocked reason. For All or Recurring cards hold just the affected action in the log.
