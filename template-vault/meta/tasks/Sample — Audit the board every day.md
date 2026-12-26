@@ -18,7 +18,7 @@ Last update: 2026-01-05
 - Review **Needs verification** in AGENDA and run the board linter. Check flagged dates and sources before asking the human to act.
 - Status matches reality.
 - Owner, Priority, Summary, Effort, and Intelligence match the work.
-- Claims older than 24 hours with no progress note return to Ready. For jobs coordinated by the prime, check the source and record completed work. Return unfinished work to Ready only if the worker stopped and a retry is safe. Otherwise use Waiting with a Blocked reason.
+- Check claims with no progress in 24 hours. For jobs under a prime or anything that could cause harm if repeated, check for completed or pending actions at the source and confirm the worker stopped. Record the outcome. Move unfinished work back to Ready only when it's safe to retry. If uncertain, use Waiting with a Blocked reason. For All or Recurring cards hold just the affected action in the log.
 - Blocked reason names a real blocker and a real holder.
 - Links, commits, and live pages the card cites still check out.
 - Decisions the human made in chat are swept into their cards the same day.

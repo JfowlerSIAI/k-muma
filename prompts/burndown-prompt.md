@@ -6,7 +6,7 @@ Choose one prompt. Send only the section that applies.
 
 Use this for every batch the coordinating agent reserves, however it sizes that batch.
 
-> Work only on [CARDS AND VERSIONS] within [ALLOWANCE AND WINDOW]. Stop by [TIME AND ZONE]. Keep the board's tiers, permissions and workflow triggers. Check each claim on the shared branch. If you lack access, wait for the writer's confirmation for that card and version. Report changes, blockers and evidence to the writer as you go.
+> Work only on [CARDS AND VERSIONS] within [ALLOWANCE AND WINDOW]. Stop by [TIME AND ZONE]. Keep the board's tiers, permissions and workflow triggers. Check each claim on the shared branch. If you lack access, wait for the writer's confirmation for that card and version. Report changes, blockers and evidence to the writer as you go. Log any external action before acting, verify the outcome in the acting account and record a receipt. Never repeat an uncertain action.
 >
 > Stop when the batch is complete, blocked or at its limit. Stop sooner if a reserve is needed, a hold arrives, or charges could start. Return the results and unused allowance to the prime. Only the prime may assign a refill. Finishing below the glide target is fine.
 
@@ -29,6 +29,7 @@ You are running a burndown wave against a shared kanban board. Skip jobs and all
 **How to work a card.**
 
 - Claim before you work: set Claimed by and Claimed at, flip Status to In progress, sync, and re-read the card before starting. Exception: cards owned by All or Recurring are never claimed by flipping the shared Status; log your dated line on the card instead.
+- Before sending, submitting, paying or editing a live record, check authority and prior attempts in the acting account. Log intent first, then verify the outcome and record a source reference. Never repeat an uncertain action.
 - If a card says Ready but is actually waiting on something, reclassify it to its true status in the same pass and move on.
 - Run parallel sub-waves where cards are independent; never let two workers edit the same file.
 - Land every state change on the card in the same pass: frontmatter, a dated log line, and the result with its receipts (paths re-fetched, output quoted, counts checked). Your say-so does not close a card; the evidence on the card does.

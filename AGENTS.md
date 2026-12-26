@@ -18,12 +18,13 @@ If you lack vault access, the designated writer claims on your behalf and record
 - Claim before you work: set **Claimed by** and **Claimed at**, flip **Status** to In progress, push, and re-read the card before starting. Exception: cards owned by **All** or **Recurring** are never claimed by flipping the shared Status; log your dated line on the card instead.
 - Routing follows **Intelligence** first, **Owner** second. High goes to the strongest reasoning agent, Medium to the workhorse agents, Low to scripts. Do not take a card outside your tier when a routed agent is available.
 - The claim, the exact next step, and the results or blockers go on the card. Chat is not the record.
-- A claim older than 24 hours with no progress note is stale. The daily audit returns it to Ready by default. For a job coordinated by the prime, check the source. Record completed work. Return unfinished work to Ready only if the worker stopped and a retry is safe. Otherwise use Waiting with a Blocked reason.
+- A claim older than 24 hours with no progress note is stale. For jobs under a prime or any action that could cause harm if repeated, first check the source and confirm the worker stopped. Record what happened. Return only unfinished work that's safe to retry. If uncertain, use Waiting with a Blocked reason. On All or Recurring cards hold just that action in the log.
 
 ## Updating
 
 - Every state change lands on the card in the same pass: Status, Owner, Blocked reason, Last update, the Summary when the ask changed, and a dated log line.
 - When the human settles something in conversation, find the matching card and close or correct it in that same pass, before you reply.
+- Before sending, paying, submitting or changing a live record, log the intended action. Check permissions and the source in the acting app. Record the time, actual result and a source reference before reporting success. Check for a previous attempt before any retry.
 - Verify before you report: open the artifact, re-fetch the page, check the count. End worker reports with a Receipts section.
 
 ## The human's lane

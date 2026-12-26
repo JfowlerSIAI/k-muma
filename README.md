@@ -75,6 +75,8 @@ For people who want to coordinate personal assistants from chat, there are a few
 
 New cards start in **Inbox**. Set **Human to do** for something you'll do yourself or **Blocked on Human** for a decision someone needs from you. Either status puts a card on the agenda unless you've deferred it. The owner can still be an agent.
 
+There's one exception to the 24-hour rule even if you work without a prime. If someone may already have sent the email, registered or paid, check the original account first. Record the result. Only put unfinished work back in Ready once the previous worker has stopped and it's safe to try again. [How to record a receipt](docs/operating-rules.md#when-a-second-attempt-could-matter).
+
 Keep the template repository handy for the linter and guides. If you rename a status, update both `.base` files, the instructions and the linter. Keep your own copies of the audit and registry cards for recurring work.
 
 ### From a chat

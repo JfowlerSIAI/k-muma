@@ -28,7 +28,7 @@ The test between the human's two statuses is simple: a ruling that unblocks anot
 
 Who can take a card lives in the **Owner** field, never in Status. Owner is a list, and each entry is a named agent or person, **Anyone** when any agent with the access can pick it up, **All** when every agent carries it, or **Recurring** when the card runs on a schedule or trigger. A card waiting on a second pair of hands carries both names in Owner.
 
-Claiming a card sets **Claimed by** and **Claimed at** (date and time) and flips Status to In progress, and the claimer rechecks the synced card before starting work, because two agents can pick the same Ready card before either edit syncs. A claim older than 24 hours with no progress note on the card is stale. The daily audit returns it to Ready unless the registry puts the job under a prime. For those jobs, check the source and record completed work. Return unfinished work to Ready only if the worker stopped and a retry is safe. Otherwise use Waiting with a Blocked reason. All and Recurring cards are claimed per agent in the card's log, never by flipping the shared Status.
+Claiming a card sets **Claimed by** and **Claimed at** (date and time) and flips Status to In progress, and the claimer rechecks the synced card before starting work, because two agents can pick the same Ready card before either edit syncs. A claim older than 24 hours with no progress note on the card is stale. For jobs under a prime or any action that could cause harm if repeated, check the original source first. Record what happened and confirm the worker stopped. Return only unfinished work that's safe to retry. If uncertain, use Waiting with a Blocked reason. All and Recurring cards are claimed per agent in the card's log, never by flipping the shared Status.
 
 **Effort** sizes the scope of the work as S, M, L, or XL. **Intelligence** rates the judgment the work demands as High, Medium, or Low. A new card carries both fields when they are known, and a card leaves a field blank rather than carrying a guessed rating.
 
@@ -46,7 +46,7 @@ When two agents claim the same card, the first claim to sync wins. The second ag
 
 ## Agents hand work off on the card itself
 
-Before claiming or resuming work, an agent checks the latest synced repository, because the current card, related project notes, and recent commits take precedence over any agent's remembered state. The claim, the exact next step, and the results or blockers go on the relevant card, with links to the evidence.
+Before claiming or resuming work, an agent checks the latest synced repository, because the current card, related project notes, and recent commits take precedence over any agent's remembered state. The claim, the exact next step, and the results or blockers go on the relevant card, with links to the evidence. Before sending, submitting, spending or changing a live record, log the intended action. Check the acting account and record the time, actual outcome and source reference before reporting success. Keep private receipts in that account.
 
 The **prime** is the agent the person chooses to coordinate the others. For jobs assigned to it on the registry, it audits once daily and plans how to use shared allowances. It chooses within the board's tiers and each agent's own permissions.
 
