@@ -79,12 +79,12 @@ details{margin-top:6px}
 <details>
 <summary>More options</summary>
 <div id="schedule">
-<label>When should they check in?<input id="timing" placeholder="About every 3 hours while I'm awake"></label>
-<label>When should they interrupt you?<input id="urgent" placeholder="When waiting would cost me an option"></label>
+<label>When should they check in?<input id="timing" autocomplete="off" placeholder="About every 3 hours while I'm awake"></label>
+<label>When should they interrupt you?<input id="urgent" autocomplete="off" placeholder="When waiting would cost me an option"></label>
 <small>Both answers go to all your assistants.</small>
 </div>
 <label>Change or stop a job
-<select id="action"><option value="setup">Set up</option><option value="pause">Pause a job</option><option value="move">Move a job</option><option value="rules">Change permissions</option><option value="lead">Switch main assistants</option><option value="drop">Disconnect an assistant</option></select></label>
+<select id="action" autocomplete="off"><option value="setup">Set up</option><option value="pause">Pause a job</option><option value="move">Move a job</option><option value="rules">Change permissions</option><option value="lead">Switch main assistants</option><option value="drop">Disconnect an assistant</option></select></label>
 </details>
 </section>
 <section class="note" aria-label="Your message">
@@ -96,7 +96,7 @@ details{margin-top:6px}
 <button id="keep" type="button">Keep them</button>
 <button id="clear" type="button">Clear them</button>
 </div>
-<label id="planLabel" hidden><span></span><textarea id="plan" rows="3"></textarea></label>
+<label id="planLabel" hidden><span></span><textarea id="plan" autocomplete="off" rows="3"></textarea></label>
 <div id="reviewPlan" hidden>
 <p>Your check-in or alert preferences changed. Check the proposal before copying it.</p>
 <button type="button" id="acceptPlan">I've checked it</button>
@@ -105,11 +105,11 @@ details{margin-top:6px}
 <p class="minor" role="status" id="status"></p>
 <details id="private">
 <summary id="limitsLabel">Add private instructions</summary>
-<label>What should stay with this assistant?<textarea rows="2" id="limits" placeholder="Leave blank to keep your current settings"></textarea></label>
+<label>What should stay with this assistant?<textarea rows="2" id="limits" autocomplete="off" placeholder="Leave blank to keep your current settings"></textarea></label>
 </details>
 <details id="preview">
 <summary>Read the message</summary>
-<label>Message to copy<textarea readonly id="copytext" rows="12"></textarea></label>
+<label>Message to copy<textarea readonly id="copytext" autocomplete="off" rows="12"></textarea></label>
 </details>
 </div>
 <details id="choose">
@@ -205,9 +205,10 @@ const changes={
   lead:"Help me switch my main assistant. Account for open work and alerts and prepare a separate message for each affected assistant. Wait for my confirmation before switching. Leave permissions in place.",
   drop:"Disconnect this exchange. Check pending work, stop just the related routines here and tell me if another app needs a change. Keep other alerts and records."
 };
-function message() {
+function message(plan) {
   const roster=display(), [main,...peers]=roster, name=roster[target], op=$("action").value;
-  const note=$("plan").value.trim(), own=$("limits").value.trim();
+  // Back can restore form fields without restoring their recipient.
+  const note=plan ? plan.text.trim() : "", own=people[target].limits.trim();
   if(target && !note) return "";
   if(op!=="setup") return note ? [changes[op],note].join("\n\n") : "";
   const timing=$("timing").value.trim(), urgent=$("urgent").value.trim();
@@ -238,17 +239,17 @@ function message() {
 }
 function update() {
   if($("valid").hidden) return;
-  $("limitsLabel").textContent=($("limits").value.trim() ? "Includes private instructions for " : "Add private instructions for ")+display()[target];
+  const person=people[target], plan=plans.get(planKey());
+  $("limitsLabel").textContent=(person.limits.trim() ? "Includes private instructions for " : "Add private instructions for ")+person.name.trim();
   $("status").textContent="";
-  const person=people[target];
   const check=$("action").value==="setup" && person.limits.trim() && key(person.forName)!==key(person.name);
   $("review").hidden=!check;
   $("limits").readOnly=Boolean(check);
   if(check) $("limitsLabel").textContent="Read the instructions for "+person.forName;
   $("reviewText").textContent=check ? "Keep the private instructions for "+person.forName+" when you write to "+person.name.trim()+"?" : "";
-  const stale=$("action").value==="setup" && target && $("plan").value.trim() && plans.get(planKey()).when!==preferences();
+  const stale=$("action").value==="setup" && target && plan && plan.text.trim() && plan.when!==preferences();
   $("reviewPlan").hidden=!stale;
-  $("copytext").value=check || stale ? "" : message();
+  $("copytext").value=check || stale ? "" : message(plan);
   $("copy").disabled=!$("copytext").value;
 }
 function show(i) {
@@ -312,6 +313,7 @@ $("plan").oninput=$("acceptPlan").onclick=()=>{
 $("timing").oninput=$("urgent").oninput=update;
 $("action").onchange=()=>show(target);
 $("copy").onclick=async ()=>{
+  update();
   const content=$("copytext").value;
   if(!content) return;
   try {
