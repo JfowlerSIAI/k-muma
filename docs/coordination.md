@@ -40,6 +40,22 @@ For a coordinated claim with no progress in 24 hours, confirm the executor stopp
 
 Keep the board's Intelligence and Owner rules. The prime can use the [routing guide](../skills/k-muma/references/routing.md) to choose among eligible workers. A routine or an Owner field can't grant permission. Apply the [shared subscription plan](../skills/k-muma/references/capacity.md) in place of the fixed glide path unless the person asks for that target. For either plan send only the [assigned batch prompt](../prompts/burndown-prompt.md#a-batch-assigned-by-the-prime). Keep fixed-time jobs and work that requires a personal trigger out of automatic batches.
 
+## Between audits
+
+After syncing, give each reader its own private place to save the last commit it processed. From the template repository, substitute your Git board's tasks folder and run
+
+```sh
+python3 scripts/board-lint.py template-vault/meta/tasks --changes
+```
+
+The first read lists the cards. Once you've dealt with them, keep the returned `cursor`. Append that full commit to `--changes` next time. Each row gives the filename, current owner, status and anything needing attention. A removal gives only the filename and "Removed". Read the current card before acting. A rename appears as a removal and an addition.
+
+You also get open cards due today, tomorrow or overdue, ended deferrals, dates to check and open `Watch issue` flags, even without edits. Dates use the computer's local day. Respect active deferrals. Repeated flags don't warrant repeated alerts. Check active claims, holds and expected reports separately. Keep the full daily audit.
+
+If a read fails, keep your place. Resolve unsynced edits first. If history changed or you lost your place, start without a cursor and reconcile open commitments. This command reads the local checkout. It doesn't pull, write cards or mark anything handled.
+
+Without scripts, compare the last processed commit to the current one with `git diff --name-status` on your tasks folder. For shared notes, each writer numbers changes, newest first, and keeps one current status line per watch. Read back to your saved number. Reconcile missing or conflicting entries against the source before advancing.
+
 ## A recurring job
 
 In the registry, name the outcome owner, executor, usual alert owner and any urgent exception. One name is enough if it covers all four. Keep the schedule, time zone, acceptable delay and response to a failure there. The assistant doing the work keeps the detail in its own app.
@@ -52,7 +68,7 @@ F1 v1  Next 15:00 UTC  Grace 30m  Last source check 09:01  Report received 09:08
 
 If the 15:00 run can't reach the airline, record a failed check and keep 09:01 as the last success. If there's no report by 15:30, coverage is unknown. Neither case means the fare stayed the same. Follow the agreed response once per incident. Keep the original deadline until a fresh check succeeds. Report a continuing gap only when it matters.
 
-Use a quiet status line in the existing exchange if permitted. No new board commit or user notification for an uneventful check. If reporting isn't possible, keep the fallback with the watcher and tell the person which checks the prime can't verify. Keep time-sensitive coverage at the source.
+Use a quiet status line in the existing exchange if permitted. On a board, put a short `Watch issue` on the routine's card or registry when coverage breaks. Clear it after a fresh check confirms recovery. No new board commit or user notification for an uneventful check. If reporting isn't possible, keep the fallback with the watcher and tell the person which checks the prime can't verify. Keep time-sensitive coverage at the source.
 
 ## A handoff
 

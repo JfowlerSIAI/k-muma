@@ -11,11 +11,18 @@ Checks every .md card (except the board index and the card template) for:
   - Blocked reason present when Status is Blocked on Human or Waiting
   - YYYY-MM-DD dates on cards in the human lane
 Missing verification is a warning. Exit code 1 only when a card fails.
+
+Use the separate --changes [COMMIT] mode on a synced Git board for a short
+list of edits and time-sensitive cards. This read neither lints nor claims.
 """
-import re
-import sys
-from datetime import date
+import argparse
+from datetime import date, timedelta
+import json
+import os
 from pathlib import Path
+import re
+import subprocess
+import sys
 
 STATUSES = {
     "Inbox", "Ready", "In progress", "Waiting",
@@ -60,6 +67,13 @@ def parse_frontmatter(text):
     return fields
 
 
+def card_date(raw):
+    day = date.fromisoformat(raw)
+    if day.isoformat() != raw:
+        raise ValueError
+    return day
+
+
 def check_agenda(fields, problems, warnings):
     missing = [key for key in ("Verified", "Verified against") if not fields.get(key)]
     if missing:
@@ -70,9 +84,7 @@ def check_agenda(fields, problems, warnings):
         if not raw:
             continue
         try:
-            day = date.fromisoformat(raw)
-            if day.isoformat() != raw:
-                raise ValueError
+            day = card_date(raw)
         except ValueError:
             problems.append(f"{key} needs a date in YYYY-MM-DD format")
         else:
@@ -109,8 +121,91 @@ def lint(path, warnings=None):
     return problems
 
 
+def attention(fields, today):
+    if fields.get("Status") == "Done":
+        return []
+    flags = ["Watch issue"] if fields.get("Watch issue") else []
+    for key in ("Deferred until", "Do by"):
+        raw = fields.get(key)
+        if not raw:
+            continue
+        try:
+            when = card_date(raw)
+        except ValueError:
+            flags.append("Check " + key)
+            continue
+        if key == "Deferred until":
+            if when > today and fields.get("Status") in ("Human to do", "Blocked on Human"):
+                return flags
+            if when <= today:
+                flags.append("Deferral ended")
+        elif when <= today + timedelta(days=1):
+            flags.append("Due " + raw)
+    return flags
+
+
+def changes(folder, since):
+    def git(*args, allow_empty=False):
+        result = subprocess.run(["git", *args], cwd=folder, stdout=subprocess.PIPE)
+        if not (allow_empty and result.returncode == 1):
+            result.check_returncode()
+        return result.stdout
+
+    def snapshot():
+        head = git("rev-parse", "--verify", "HEAD").decode().strip()
+        if git("--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--", "*.md"):
+            raise ValueError("sync outstanding card edits before reading changes")
+        return head
+
+    head = snapshot()
+    if since:
+        if not re.fullmatch("[a-f0-9]{%d}" % len(head), since):
+            raise ValueError("use the full saved commit or start again without a cursor")
+        git("merge-base", "--is-ancestor", since, head)
+        paths = git("diff", "--no-renames", "--relative", "--name-status", "-z", since, head, "--", "*.md")
+        parts = os.fsdecode(paths).split("\0")
+        edits = dict(zip(parts[1::2], parts[::2]))
+    else:
+        paths = git("ls-files", "-z", "--", "*.md")
+        edits = dict.fromkeys(os.fsdecode(paths).split("\0")[:-1], "Initial")
+    # Git selects candidates. No card bodies or private receipts enter the feed.
+    pattern = r"""^["']?(Do by|Deferred until|Watch issue)["']?:[[:space:]]*[^[:space:]]"""
+    timed = git("grep", "-I", "-z", "-l", "-E", pattern, "--", "*.md", allow_empty=True)
+    items = []
+    today = date.today()
+    for name in sorted(set(edits).union(os.fsdecode(timed).split("\0")[:-1])):
+        path = folder / name
+        if path.name in SKIP:
+            continue
+        if edits.get(name) == "D":
+            items.append([name, "Removed"])
+            continue
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"expected a regular card at {name!r}")
+        fields = parse_frontmatter(path.read_text(encoding="utf-8")) or {}
+        flags = attention(fields, today)
+        if flags or name in edits:
+            if since and name in edits:
+                flags.insert(0, "New" if edits[name] == "A" else "Changed")
+            items.append([name, fields.get("Owner", ""), fields.get("Status", ""), *flags])
+    if snapshot() != head:
+        raise ValueError("board changed during the read")
+    return {"cursor": head, "items": items}
+
+
 def main():
-    folder = Path(sys.argv[1] if len(sys.argv) > 1 else "meta/tasks")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path, nargs="?", default=Path("meta/tasks"))
+    parser.add_argument("--changes", metavar="COMMIT", nargs="?", const="",
+                        help="read a synced Git board since the last processed commit")
+    args = parser.parse_args()
+    folder = args.folder
+    if args.changes is not None:
+        try:
+            print(json.dumps(changes(folder, args.changes)))
+        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+            sys.exit(f"Cannot read changes ({exc}). Keep the old cursor and reconcile the board.")
+        return 0
     failed = 0
     checked = 0
     for card in sorted(folder.rglob("*.md")):

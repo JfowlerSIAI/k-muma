@@ -60,7 +60,7 @@ For people who want to coordinate personal assistants from chat, there are a few
 
 - [The skill](skills/k-muma/SKILL.md) includes the [pair guide](skills/k-muma/references/pairs.md), [routing guide](skills/k-muma/references/routing.md), [sources](skills/k-muma/references/evidence.md) and [spare capacity plan](skills/k-muma/references/capacity.md).
 - [The offline page](docs/setup.html) prepares the messages to paste.
-- [The board guide](docs/coordination.md) explains how to put one assistant in charge and when to use the optional [local relay](scripts/relay.py). The [relay tests](tests/test_relay.py) and [board checks](tests/test_board_lint.py) use temporary folders.
+- [The board guide](docs/coordination.md) explains how to put one assistant in charge and when to use the optional [local relay](scripts/relay.py). The [relay tests](tests/test_relay.py) and board tests for [card fields](tests/test_board_lint.py) and [changes](tests/test_board_changes.py) use temporary folders.
 
 ## How to adopt it
 
@@ -74,6 +74,8 @@ For people who want to coordinate personal assistants from chat, there are a few
 6. Start with the sample cards, then delete them as your real work lands.
 
 New cards start in **Inbox**. Set **Human to do** for something you'll do yourself or **Blocked on Human** for a decision someone needs from you. Either status puts a card on the agenda unless you've deferred it. The owner can still be an agent.
+
+For a busy board, [check what's changed](docs/coordination.md#between-audits) between daily audits. A deadline or failed watch still shows up on a day with no edits.
 
 There's one exception to the 24-hour rule even if you work without a prime. If someone may already have sent the email, registered or paid, check the original account first. Record the result. Only put unfinished work back in Ready once the previous worker has stopped and it's safe to try again. [How to record a receipt](docs/operating-rules.md#when-a-second-attempt-could-matter).
 

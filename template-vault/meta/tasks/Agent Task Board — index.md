@@ -52,6 +52,8 @@ The **prime** is the agent the person chooses to coordinate the others. For jobs
 
 For a partner without vault access, the designated writer claims on the partner's behalf and records the task ID, assignment version and executor in the dated log. Sync and read back all three. The partner waits for confirmation of that assignment version before starting and returns changes to the writer in the same pass.
 
+Between audits, use the last Git commit each reader processed to find changed cards. Also check due dates, deferrals, unresolved actions and expected reports. In the template repository see `docs/coordination.md` for the `--changes` command.
+
 The daily audit, the recurring-work registry, and the burndown procedure are part of this system and live in the project documentation (`docs/operating-rules.md` and `docs/burndown.md` in the template repository). This index states the board rules where agents work; those documents carry the full procedures.
 
 ## Cards for the human link the thing they must act on at the top

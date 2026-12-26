@@ -29,7 +29,7 @@ When a working replacement exists, remove the agreed duplicate in the app that c
 
 ### If they already use the board
 
-Ask before coordinating a K-MUMA board. Find the registry, audit card and authorized writer. Keep existing routines until replacements work. Record the prime, writer, owners and one plan per allowance. Choose within the board's tiers and permissions.
+Ask before coordinating a K-MUMA board. Find the registry, audit card and authorized writer. Keep existing routines until replacements work. Record the prime, writer, owners and one plan per allowance. Choose within the board's tiers and permissions. Between audits use `scripts/board-lint.py` with the tasks path and `--changes`, appending your last processed commit when known. Otherwise use Git's list of changed files. Check due dates and watches regardless.
 
 If a partner lacks vault access, the writer claims for the executor. Record the task ID, assignment version and executor in the dated log. For All or Recurring work use the log alone. The writer syncs and reads back all three. The partner waits for that confirmation before starting. Send results to the writer. Hold new assignments if no writer is available. For a stale coordinated claim check the source. Record completed work. Return unfinished work to Ready only if the worker stopped and a retry is safe. Otherwise use Waiting with a Blocked reason.
 

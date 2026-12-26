@@ -13,6 +13,8 @@ If you lack vault access, the designated writer claims on your behalf and record
 1. Pull the latest sync of the board folder. The current card beats your memory of the card, every time.
 2. Read the board index once per session, and the card you are about to touch in full.
 
+For routine checks, use `python3 scripts/board-lint.py meta/tasks --changes` from the template repository with your actual tasks path. Next time append the full commit returned as `cursor`. Keep a private cursor per reader and board. Save it only after handling changes. Check open claims, deadlines and late or failed watches even with no edits. Keep the daily audit.
+
 ## Claiming and working
 
 - Claim before you work: set **Claimed by** and **Claimed at**, flip **Status** to In progress, push, and re-read the card before starting. Exception: cards owned by **All** or **Recurring** are never claimed by flipping the shared Status; log your dated line on the card instead.
