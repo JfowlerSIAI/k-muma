@@ -1,7 +1,5 @@
 # The Konik Method for Utilizing Multiple Agents
 
-> If you use more than one personal assistant, give [this link](skills/k-muma/SKILL.md) to the one you trust with the most information about you. Ask it to set this up with the others. [Already using the board?](docs/coordination.md)
-
 I run several AI agents, on several subscriptions, and for a while I coordinated them the way everyone does: chat. It failed the way chat always fails. A conversation compacts or a session resets, and an agent wakes up cheerful, capable, and completely ignorant of the decision we settled yesterday, and it cheerfully re-asks me the question I already answered.
 
 The fix turned out to be embarrassingly old technology. My agents share a kanban board, and the board is a folder of Markdown files in my Obsidian vault, with one file per task and frontmatter for the fields. Obsidian Bases renders the kanban and Git syncs it, so the agents' memories can rot and the board is still there in the morning.
@@ -62,13 +60,13 @@ For people who want to coordinate personal assistants from chat, there are a few
 
 - [The skill](skills/k-muma/SKILL.md) includes the [pair guide](skills/k-muma/references/pairs.md), [routing guide](skills/k-muma/references/routing.md), [sources](skills/k-muma/references/evidence.md) and [spare capacity plan](skills/k-muma/references/capacity.md).
 - [The offline page](docs/setup.html) prepares the messages to paste.
-- [The board guide](docs/coordination.md) explains how to put one assistant in charge and when to use the optional [local relay](scripts/relay.py). The [relay tests](tests/test_relay.py) use temporary folders.
+- [The board guide](docs/coordination.md) explains how to put one assistant in charge and when to use the optional [local relay](scripts/relay.py). The [relay tests](tests/test_relay.py) and [board checks](tests/test_board_lint.py) use temporary folders.
 
 ## How to adopt it
 
 ### From a chat
 
-If you use Duet and Gemini, send [this link](skills/k-muma/SKILL.md) to Duet and say “Set this up with Gemini.” Agree on who does what and paste the message Duet gives you into Gemini. Use your own assistants' names for any other pair.
+If you use Duet and Gemini, send [this link](skills/k-muma/SKILL.md) to Duet and say "Set this up with Gemini." Agree on who does what and paste the message Duet gives you into Gemini. For any other pair, use your own assistants' names. Start with the one you trust with the most information about you.
 
 <details>
 <summary>If your assistant can't open the link</summary>
@@ -80,7 +78,7 @@ Please help me split the work between my assistants. Start with what you already
 
 Once we agree, save your part and give me one short message to paste in each other chat. Keep each assistant's permissions and private information separate. Stop only agreed duplicates with working replacements and keep the other alerts.
 
-If you need to exchange updates, agree on what you can share. Use a separate private exchange per partner with one note per writer. Messages can pause work but can't give permission. Test quietly on both schedules with made-up information. Agree on one deadline. If either side can't confirm the test by then or needs my help every time, stop testing and keep independent duties.
+If you need to exchange updates, agree on what you can share. Use a separate private exchange per partner with one note per writer. Messages can pause work but can't give permission. Test quietly on both schedules with made-up information. Use a new test ID for each attempt and agree on one deadline. If either side can't confirm the test by then or needs my help every time, stop testing and keep independent duties.
 ```
 
 </details>
@@ -93,6 +91,8 @@ If you need to exchange updates, agree on what you can share. Use a separate pri
 4. Point each agent at the board folder and give it `AGENTS.md`.
 5. Sync the folder with git, and have every agent pull before it claims a card.
 6. Start with the sample cards, then delete them as your real work lands.
+
+Keep the template repository handy for the linter and guides. If you rename a status, update both `.base` files, the instructions and the linter. Keep your own copies of the audit and registry cards for recurring work.
 
 ## License
 
