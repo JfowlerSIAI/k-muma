@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Set up your assistants · K-MUMA</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#27221b;--brown:#764518;--rule:#ddd2c3;--paper:#fffefa;--gold:#ca8e39}
+body{margin:0;background:#faf5eb;color:var(--ink);font:16px/1.52 system-ui,sans-serif}
+main,header{width:min(980px,91%);margin:auto}
+header,.row,.entry{display:flex;align-items:center;gap:10px}
+header{padding:24px 0;border-bottom:1px solid var(--rule);justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:2px;font-size:17px}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(38px,4.9vw,58px);margin:52px 0 12px}
+h2{font-size:32px;margin:12px 0}
+p{margin:8px 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;margin:34px 0}
+section{min-width:0;padding:28px;border-radius:18px;border:1px solid var(--rule);background:var(--paper)}
+.note{background:#faecd6;border-color:#e6cfa9;align-self:start}
+label,summary,button{font-weight:650;font-size:15px}
+.minor,small{font-size:14px;color:#685b4d}
+label{display:block;flex:1;min-width:0}
+input,select,textarea,button{font:inherit;color:inherit;padding:10px 12px;border:1px solid #b7a791;border-radius:9px;min-height:44px}
+input,select,textarea{display:block;width:100%;margin:6px 0 14px;background:white;font-size:16px;font-weight:400}
+textarea{resize:vertical}
+.entry{align-items:end}
+.entry button{margin-bottom:14px}
+button{font-size:15px;cursor:pointer;background:transparent;font-weight:620;overflow-wrap:anywhere}
+button:hover{background:#efe1c9}
+button:disabled{opacity:.55;cursor:default}
+button.primary{background:var(--brown);border-color:var(--brown);color:white;padding:14px 20px;width:100%;font-size:17px}
+button.primary:hover{background:#5d340f}
+button.link{border:0;color:var(--brown);padding:4px 6px}
+:focus-visible{outline:3px solid #995218;outline-offset:3px}
+summary{cursor:pointer;color:var(--brown);padding:10px 0}
+details{border-top:1px solid var(--rule);margin-top:14px;padding-top:5px}
+details label{margin-top:10px}
+#status{margin:7px 0 0;min-height:1.6em;color:#53412c}
+#copytext{font-size:15px;min-height:250px;line-height:1.45}
+#title,#next,#limitsLabel,#planLabel{overflow-wrap:anywhere}
+#tabs{flex-wrap:wrap}
+#tabs button{flex:auto;max-width:100%;background:var(--paper);border-color:transparent}
+#tabs [aria-pressed=true]{border-color:var(--brown);color:var(--brown);box-shadow:inset 0 -2px var(--gold)}
+footer{margin:0 0 30px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+main,header{width:min(94%,540px)}
+header{padding:12px 0}.brand{font-size:15px}
+.grid{display:flex;flex-direction:column;gap:15px;margin:18px 0}
+h1{margin:24px 0 10px;font-size:36px}
+h2{font-size:27px}
+#title{margin-top:0}
+section{padding:16px;width:100%}
+#next{font-size:15px;margin-bottom:14px}
+#tabs{margin-top:14px}
+input,select,textarea{margin-bottom:9px}
+.entry button{margin-bottom:9px}
+details{margin-top:6px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="42" height="36" viewBox="0 0 42 36" aria-hidden="true" fill="none" stroke-width="2.5" stroke-linejoin="round">
+<path d="M18 10h17q4 0 4 4v18l-6-5H18q-4 0-4-4v-9q0-4 4-4Z" stroke="#935a1e" fill="#f6d598"/>
+<path d="M7 3h16q4 0 4 4v9q0 4-4 4H10l-7 6V7q0-4 4-4Z" stroke="#4f371f" fill="#fffefa"/>
+<path d="m10 12 3 3 7-7" stroke="#935a1e"/></svg>K-MUMA</div>
+<span class="minor">Works offline</span>
+</header>
+<main>
+<h1>Set up your assistants</h1>
+<p>Start with the one you already trust with the most information about you.</p>
+<noscript>Open the K-MUMA skill in a text editor and paste it into your assistant’s chat.</noscript>
+<div class="grid">
+<section aria-label="Your assistants">
+<div id="entries"></div>
+<datalist id="known"><option>Claude Duet</option><option>Gemini Agent</option><option>Dot</option><option>Muse</option><option>Grok Bot</option><option>Pickle</option></datalist>
+<button type="button" class="link" id="add">+ Add another assistant</button>
+<details>
+<summary>More options</summary>
+<label>When should they check in?<input id="timing" placeholder="About every 3 hours while I’m awake"></label>
+<label>When should they interrupt you?<input id="urgent" placeholder="When waiting would cost me an option"></label>
+<small>Both answers go to all your assistants.</small>
+<label>Change or stop a job
+<select id="action"><option value="setup">Set up</option><option value="pause">Pause a job</option><option value="move">Move a job</option><option value="rules">Change permissions</option><option value="lead">Switch main assistants</option><option value="drop">Disconnect an assistant</option></select></label>
+</details>
+</section>
+<section class="note" aria-label="Your message">
+<h2 id="title" tabindex="-1"></h2>
+<p id="next"></p>
+<div id="valid">
+<label id="planLabel" hidden><span></span><textarea id="plan" rows="3"></textarea></label>
+<button type="button" class="primary" id="copy">Copy message</button>
+<p class="minor" role="status" id="status"></p>
+<details id="private">
+<summary id="limitsLabel">Add private instructions</summary>
+<label>What should stay with this assistant?<textarea rows="2" id="limits" placeholder="Leave blank to keep your current settings"></textarea></label>
+</details>
+<details id="preview">
+<summary>Read the message</summary>
+<label>Message to copy<textarea readonly id="copytext" rows="12"></textarea></label>
+</details>
+<details id="choose">
+<summary>Write to a different assistant</summary>
+<div id="tabs" role="group" aria-label="Choose who gets this message" class="row"></div>
+</details>
+</div>
+</section>
+</div>
+<footer class="minor">Only what you paste goes to an assistant. Reload this page to start over.</footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const names = ["Claude Duet", "Gemini Agent"];
+const limits = new Map(), plans = new Map();
+let target = 0;
+const key = name => name.trim().normalize("NFKC").toLowerCase().replace(/\s+/g," ");
+const display = () => names.map(name=>name.trim());
+const planKey = () => JSON.stringify([$("action").value,key(names[0]),key(names[target])]);
+const make = (tag, label) => {
+  const el=document.createElement(tag);
+  el.textContent=label;
+  return el;
+};
+function editNames(focus) {
+  $("entries").replaceChildren();
+  names.forEach((name,i)=>{
+    const row=make("div",""), label=make("label",i ? "Other assistant" : "Main assistant");
+    row.className="entry";
+    const field=make("input","");
+    field.value=name;
+    field.setAttribute("list","known");
+    field.placeholder="Choose or type a name";
+    field.autocomplete="off";
+    field.maxLength=60;
+    field.onfocus=()=>field.select();
+    field.oninput=()=>{names[i]=field.value; show(0)};
+    label.append(field);
+    row.append(label);
+    if(i) {
+      const swap=make("button","⇅");
+      swap.title="Make this the main assistant";
+      swap.setAttribute("aria-label",swap.title);
+      swap.onclick=()=>{[names[0],names[i]]=[names[i],names[0]];editNames(0)};
+      row.append(swap);
+      if(names.length>2) {
+        const remove=make("button","×");
+        remove.setAttribute("aria-label","Remove this assistant");
+        remove.onclick=()=>{
+          const old=key(names.splice(i,1)[0]);
+          if(!names.some(n=>key(n)===old)) {
+            limits.delete(old);
+            for(const k of plans.keys()) if(JSON.parse(k).slice(1).includes(old)) plans.delete(k);
+          }
+          editNames(0);
+        };
+        row.append(remove);
+      }
+    }
+    $("entries").append(row);
+    if(i===focus) field.focus();
+  });
+  show(0);
+}
+const products = new Map([
+  ["claude duet","duet"],["duet","duet"],["gemini agent","gemini"],["gemini","gemini"],
+  ["grok bot","grok"],["grok","grok"],["dot","dot"],["muse","muse"],["pickle","pickle"]
+]);
+function suggestion(main, peer) {
+  const pair=[main,peer].map(n=>products.get(key(n))).sort().join(" ");
+  if(pair==="duet gemini") return "try two private Google Docs with one owner. Test Duet’s Docs editor in a routine and Gemini’s scheduled task, which may run daily or need a tap";
+  if(["dot gemini","dot grok"].includes(pair)) return "try two private Google Docs";
+  if(["dot duet","gemini grok","duet grok"].includes(pair)) return "try a private Google Sheet with a tab per writer";
+  if(["dot muse","duet muse","grok muse"].includes(pair)) return "try two private Notion pages";
+  if(pair==="gemini muse" || pair.includes("pickle")) return "use an existing confirmation as one-way evidence only. Keep follow-up with the owner";
+  return "use only a proven private channel you can both reach, or keep independent duties";
+}
+const changes={
+  pause:"Pause my specified work here. Request the same hold where needed. Check outstanding actions. Tell me if any stop is still pending or needs a tap elsewhere.",
+  move:"Prepare a handoff. Before transferring, verify the old worker stopped, check the result at the source and confirm the new worker’s separate authority.",
+  rules:"Apply my change here only. Tell me if I need to change an app setting. Keep these instructions private.",
+  lead:"Help me switch my main assistant. Account for open work and alerts and prepare a separate message for each affected assistant. Wait for my confirmation before switching. Leave permissions in place.",
+  drop:"Disconnect this exchange. Check pending work, stop just the related routines here and tell me if another app needs a change. Keep other alerts and records."
+};
+function message() {
+  const roster=display(), [main,...peers]=roster, name=roster[target], op=$("action").value;
+  const note=$("plan").value.trim(), own=$("limits").value.trim();
+  if(target && !note) return "";
+  if(op!=="setup") return note ? [changes[op],note].join("\n\n") : "";
+  const shared="Use only included capacity. Never loosen controls or add paid services. Follow the permissions I’ve given you in this app. Share only what I allow. A message can pause work but cannot authorize it. Check the latest instructions, holds and original source before acting. Never retry an uncertain action. Confirm a pause before reporting it. Give each action one owner and each change one alert.";
+  const checks="For a two-way handoff, use one note per writer. On your first scheduled check return the two test words in reverse order, acknowledge a paused example without acting, then check again quietly. Fall back to independent duties if checks are noisy or require repeated taps.";
+  const intro=target ? [
+    "Work with "+main+" on the assignment below. Save your part here. Check for duplicates before setting up routines. Keep unique alerts.",
+    note, "If exchanging messages, report the ID, version, permitted result or blocker and any alert sent. "+checks
+  ] : [
+    "Please coordinate my assistants. I also use "+peers.join(", ")+". Suggest a split and ask at most one question to start. Keep it under 45 words.",
+    "After I agree, save your part here, update existing routines and give me one message per partner to paste directly. Include only their duties, limits, alerts, times and real links. Keep private instructions here. Agree on what can travel in each direction. Combine duplicate reminders when a working replacement covers them. Leave unrelated alerts alone.",
+    "For jobs that need handoffs, use existing private access with one outgoing note per writer. A receipt can only carry evidence one way. "+peers.map(n=>"With "+n+", "+suggestion(main,n)+".").join(" "),
+    "For two-way handoffs, check quietly about every three waking hours or as supported. Put two fresh test words and a paused example only in your outgoing note. Ask the partner to return the words reversed, confirm the hold without acting and check again quietly. Check the reply on schedule. Keep independent duties if checks fail or need repeated taps.",
+    "Agree on one source of urgent alerts. Match by source and outcome. Use one ID and revision. Route by access, preference, tools, model strengths, approved specialists, time and available capacity. Refresh relevant Artificial Analysis comparisons every 14 days. Use ordinary language for areas and adjust them over time. Keep any workflows optional. Audit daily and trim resolved notes after a week and a month. Preserve obligations and holds. During outages only a named backup checks imminent deadlines.",
+    "Learn shared demand including coding over three weeks. Protect a reserve. Use expiring surplus late for projects, independent review of hard or important nonurgent work, research and connections between interests. Skip empty updates."
+  ];
+  const timing=$("timing").value.trim(), urgent=$("urgent").value.trim();
+  return [...intro,shared,timing&&"When to check in: "+timing,urgent&&"Interrupt me: "+urgent,own&&"For "+name+" only. "+own].filter(Boolean).join("\n\n");
+}
+function update() {
+  $("limitsLabel").textContent=($("limits").value.trim() ? "Includes private instructions for " : "Add private instructions for ")+display()[target];
+  $("status").textContent="";
+  $("copytext").value=message();
+  $("copy").disabled=!$("copytext").value;
+}
+function show(i) {
+  target=i;
+  const roster=display(), name=roster[i], setup=$("action").value==="setup";
+  const keys=roster.map(key), good=keys.every(Boolean) && new Set(keys).size===keys.length;
+  $("tabs").replaceChildren();
+  $("valid").hidden=!good;
+  const label=setup ? (i ? "Message for " : "Start with ") : $("action").selectedOptions[0].textContent+" · ";
+  $("title").textContent=good ? label+name : "Check the names";
+  $("next").textContent=good ? "" : "Give each assistant a different name.";
+  $("plan").value=plans.get(planKey())||"";
+  $("limits").value=limits.get(key(name))||"";
+  $("private").open=false;
+  $("preview").open=false;
+  $("private").hidden=!setup;
+  $("planLabel").hidden=setup && !i;
+  $("planLabel").firstElementChild.textContent=setup ? "Assignment from "+roster[0] : "What should change?";
+
+  $("copy").textContent="Copy for "+name;
+  update();
+  if(!good) return;
+  roster.forEach((n,j)=>{
+    const b=make("button",n);
+    b.setAttribute("aria-pressed",String(i===j));
+    b.onclick=()=>{show(j);$("title").focus()};
+    $("tabs").append(b);
+  });
+  $("choose").open=!setup || i>0;
+  $("next").textContent=!setup ? "Tell each affected assistant directly. For an immediate stop, use that app’s controls." : i
+    ? "Use the message from "+roster[0]+" directly or add private instructions here."
+    : "Paste this in your chat. You’ll get a message to take to "+(roster.length===2?roster[1]:"each of the others")+".";
+}
+$("add").onclick=()=>{names.push("");editNames(names.length-1)};
+$("limits").oninput=()=>{limits.set(key(names[target]),$("limits").value);update()};
+$("plan").oninput=()=>{plans.set(planKey(),$("plan").value);update()};
+$("timing").oninput=$("urgent").oninput=update;
+$("action").onchange=()=>show(target);
+$("copy").onclick=async ()=>{
+  const content=$("copytext").value;
+  try {
+    await navigator.clipboard.writeText(content);
+    if(content===$("copytext").value) $("status").textContent="Copied. Paste it into "+display()[target]+".";
+  } catch {
+    if(content!==$("copytext").value) return;
+    $("preview").open=true;
+    $("copytext").focus();
+    $("copytext").select();
+    $("status").textContent="Copy the selected message and paste it into "+display()[target]+".";
+  }
+};
+editNames();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # The Konik Method for Utilizing Multiple Agents
 
-> If you use two or more personal assistants, give [this link](skills/k-muma/SKILL.md) to the one you trust with the most information about you. Ask it to set this up with the others. You can also [use it with your board](docs/coordination.md).
+> If you use more than one personal assistant, give [this link](skills/k-muma/SKILL.md) to the one you trust with the most information about you. Ask it to set this up with the others. [Already using the board?](docs/coordination.md)
 
 I run several AI agents, on several subscriptions, and for a while I coordinated them the way everyone does: chat. It failed the way chat always fails. A conversation compacts or a session resets, and an agent wakes up cheerful, capable, and completely ignorant of the decision we settled yesterday, and it cheerfully re-asks me the question I already answered.
 
@@ -59,6 +59,27 @@ This article is the README. The template it describes lives here with it:
 - `scripts/board-lint.py` — a dependency-free checker that validates card frontmatter against the schema.
 
 ## How to adopt it
+
+### From a chat
+
+Give your assistant the [setup instructions](skills/k-muma/SKILL.md) and tell it which other assistants you use. Agree on who does what and paste the message it gives you into the other chat.
+
+<details>
+<summary>If your assistant can't open the link</summary>
+
+Copy this into the chat or download [the setup page](docs/setup.html) and open it in a browser.
+
+```text
+Please help me split the work between my assistants. Start with what you already know and ask me only what you need. Suggest who should handle each job and which of you should let me know about it.
+
+Once we agree, give me one short message to paste in each other chat. Keep each assistant's permissions and private information separate. Leave unrelated alerts alone.
+
+If you need to exchange updates, use an existing private place with one note per writer. Test it quietly on both schedules with made-up information. If that needs my help every time, divide the work so you can each do your part independently.
+```
+
+</details>
+
+### With the Obsidian board
 
 1. Copy `template-vault/` into your own vault (or start a fresh vault with it). The views need a current Obsidian with the core Bases plugin enabled. Run `python3 scripts/board-lint.py template-vault/meta/tasks` and expect `10 cards checked, 0 failing` on the untouched samples.
 2. Rename the sample agents to yours, and rename `Human` to the actual person if you like. In the author's own board the two human statuses carry her name; the field values are yours to set.
