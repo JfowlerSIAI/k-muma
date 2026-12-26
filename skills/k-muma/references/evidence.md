@@ -6,7 +6,7 @@ If you can't check a source, keep the original date and give that comparison les
 
 ## Comparisons checked December 25, 2026
 
-The Finance and Strategy figures also appear in the [comparison table](https://artificialanalysis.ai/) under the model capabilities section.
+The [Capability Index Comparison](https://artificialanalysis.ai/) also shows the Finance and Strategy scores side by side.
 
 | Evaluation | Configurations and results |
 |---|---|
@@ -15,7 +15,7 @@ The Finance and Strategy figures also appear in the [comparison table](https://a
 | [Coding Agent Index v2.1](https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex) | Claude Code with Opus 5.6 Max and default fallback scored 60 and averaged 1.1 hours. Codex with GPT-6.3 Astra Max scored 55 and averaged 22.7 minutes. |
 | [Artificial Analysis, Strategy & Ops](https://artificialanalysis.ai/indexes/strategy-and-ops) | Opus 5.6 and Fable 5.2 at Max with default fallback scored 74 and 71. Neon Xhigh scored 68. |
 
-## Which products to maintain
+## How products qualified
 
 Use evidence of more than 200,000 users of the persistent product. Keep app totals, installations and running instances out of that count. Anyone can still set up a pair and use their own preferences.
 

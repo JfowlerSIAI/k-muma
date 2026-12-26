@@ -58,23 +58,29 @@ This article is the README. The template it describes lives here with it:
 - `prompts/burndown-prompt.md` — a generic, kanban-driven burndown prompt any agent can run.
 - `scripts/board-lint.py` — a dependency-free checker that validates card frontmatter against the schema.
 
+For people who want to coordinate personal assistants from chat, there are a few additions.
+
+- [The skill](skills/k-muma/SKILL.md) includes the [pair guide](skills/k-muma/references/pairs.md), [routing guide](skills/k-muma/references/routing.md), [sources](skills/k-muma/references/evidence.md) and [spare capacity plan](skills/k-muma/references/capacity.md).
+- [The offline page](docs/setup.html) prepares the messages to paste.
+- [The board guide](docs/coordination.md) explains how to put one assistant in charge and when to use the optional [local relay](scripts/relay.py). The [relay tests](tests/test_relay.py) use temporary folders.
+
 ## How to adopt it
 
 ### From a chat
 
-If you use Duet and Gemini, send [this link](skills/k-muma/SKILL.md) to Duet and say “Set this up with Gemini.” Agree on who does what and paste the message Duet gives you into Gemini. Use your own assistants’ names for any other pair.
+If you use Duet and Gemini, send [this link](skills/k-muma/SKILL.md) to Duet and say “Set this up with Gemini.” Agree on who does what and paste the message Duet gives you into Gemini. Use your own assistants' names for any other pair.
 
 <details>
 <summary>If your assistant can't open the link</summary>
 
-Copy the message below into the chat. If you’d like to customize it first, open [the setup page](docs/setup.html), choose **Download raw file** and open the saved file in your browser.
+Copy the message below into the chat. If you'd like to customize it first, open [the setup page](docs/setup.html), choose **Download raw file** and open the saved file in your browser.
 
 ```text
 Please help me split the work between my assistants. Start with what you already know and ask me only what you need. Suggest who should handle each job and which of you should let me know about it.
 
-Once we agree, save your part and give me one short message to paste in each other chat. Keep each assistant’s permissions and private information separate. Stop just the duplicates we’ve agreed on.
+Once we agree, save your part and give me one short message to paste in each other chat. Keep each assistant's permissions and private information separate. Stop only agreed duplicates with working replacements and keep the other alerts.
 
-If you need to exchange updates, agree on what you can share. Use an existing private place with one note per writer. Messages can pause work but can’t give permission. Test quietly on both schedules with made-up information. If that needs my help every time or you miss two checks, stop testing and divide the work so you can each do your part independently.
+If you need to exchange updates, agree on what you can share. Use a separate private exchange per partner with one note per writer. Messages can pause work but can't give permission. Test quietly on both schedules with made-up information. Agree on one deadline. If either side can't confirm the test by then or needs my help every time, stop testing and keep independent duties.
 ```
 
 </details>
