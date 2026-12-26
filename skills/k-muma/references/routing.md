@@ -1,6 +1,6 @@
 # Who should do this?
 
-Checked 2026-12-25. Review by 2027-01-08. Use one matching line and the person's own preferences. On a close call favor the assistant with the original material and the tools to finish.
+Snapshot from December 25, 2026. Use one matching line and the person's preferences. For ongoing routing, the prime refreshes the lines it uses in its own notes every 14 days. On a close call favor the assistant with the original material and the tools to finish.
 
 | Job | When both routes are available |
 |---|---|
@@ -13,11 +13,11 @@ Checked 2026-12-25. Review by 2027-01-08. Use one matching line and the person's
 ### Which specialist can the assistant reach?
 
 - Duet can start Claude Code and work with Cowork tasks. Scheduled work uses Duet's defaults.
-- Muse can use parallel workers and a browser specialist. Verify any required model.
+- Muse can use parallel subagents and a browser agent. Verify any required model.
 - Grok Bot can use other Bots and Grok Build. Check shared access and limits.
 - Pickle can own an errand or a scheduled brief. Verify any further delegation locally.
-- NAVER Bird can check local prices and availability. KT Eum Cube can handle calendar reminders. Keep these jobs with the owner unless another route is demonstrated.
+- NAVER Bird can compare prices and availability. KT Eum Cube can handle calendar reminders. Keep these jobs with the owner unless another route is demonstrated.
 
 For any personal setup, record the actual route, model choice if known, specialist, access, limits and last successful check. Test each scheduled path separately. If a specific model is required and the app decides automatically, use a verifiable alternative or flag the constraint. Send only the minimum permitted brief to a specialist and have the parent return one result.
 
-[Evidence and fortnightly update procedure](evidence.md)
+[Sources and how to refresh your copy](evidence.md)

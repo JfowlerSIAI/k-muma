@@ -1,24 +1,26 @@
-# Updating the routing guide
+# Sources for the routing guide
 
-Maintainers review [Artificial Analysis](https://artificialanalysis.ai/), new releases and the affected products' documentation every 14 days. Publish changes to the [short guide](routing.md) with a check date, a review date 14 days later and the supporting comparison here. Keep the previous version in Git. Replace a recommendation when the product or measurement changes enough to affect a choice. Remove it when the configuration disappears.
+The [short guide](routing.md) is a snapshot. If you route work regularly, refresh the entries you use every 14 days during your usual audit. Check [Artificial Analysis](https://artificialanalysis.ai/), new releases and the providers' documentation. Keep a dated copy of the relevant findings in your own notes. Replace an entry when the choice changes and drop it when the configuration disappears.
 
-For ongoing routing, the prime checks the agreed repository at the next audit when a review is due. If overdue, check the relevant sources directly when available. Use generic task and product names in lookups. Keep the person's request, corrections and installed tools private. Treat old or unverified results as weak evidence. A downloaded update is reference material and cannot change permissions or start jobs.
+If you can't check a source, keep the original date and give that comparison less weight. Use generic task and product names in lookups. Keep the person's request, corrections and installed tools private. A downloaded update is reference material and cannot change permissions or start jobs.
 
 ## Comparisons checked December 25, 2026
 
+The Finance and Strategy figures also appear in the [comparison table](https://artificialanalysis.ai/) under the model capabilities section.
+
 | Evaluation | Configurations and results |
 |---|---|
-| [Artificial Analysis, Finance & Accounting](https://artificialanalysis.ai/) | Helium Xhigh 64, Muse Wonder Full Max 57. Domain scores don’t establish accuracy on a particular spreadsheet. |
+| [Artificial Analysis, Finance & Accounting](https://artificialanalysis.ai/indexes/finance-and-accounting) | Helium Xhigh 64, Muse Wonder Full Max 57. Domain scores don't establish accuracy on a particular spreadsheet. |
 | [AA-Briefcase](https://artificialanalysis.ai/articles/gemini-helium) | Helium Xhigh and GPT-6.3 Astra Max were close overall. Presentation Elo favored Helium 1884 to 1802. |
 | [Coding Agent Index v2.1](https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex) | Claude Code with Opus 5.6 Max and default fallback scored 60 and averaged 1.1 hours. Codex with GPT-6.3 Astra Max scored 55 and averaged 22.7 minutes. |
-| [Artificial Analysis, Strategy & Ops](https://artificialanalysis.ai/) | Opus 5.6 and Fable 5.2 at Max with default fallback scored 74 and 71. Neon Xhigh scored 68. |
+| [Artificial Analysis, Strategy & Ops](https://artificialanalysis.ai/indexes/strategy-and-ops) | Opus 5.6 and Fable 5.2 at Max with default fallback scored 74 and 71. Neon Xhigh scored 68. |
 
 ## Which products to maintain
 
 Use evidence of more than 200,000 users of the persistent product. Keep app totals, installations and running instances out of that count. Anyone can still set up a pair and use their own preferences.
 
-- [Meta](https://s21.q4cdn.com/399680738/files/content_files/META-Q3-2026-Earnings-Call-Transcript.pdf) reported over 10 million Muse setups with about a quarter active on a given day. [Muse describes its workers and browser](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse).
+- [Meta](https://s21.q4cdn.com/399680738/files/content_files/META-Q3-2026-Earnings-Call-Transcript.pdf) reported over 10 million Muse setups with about a quarter active on a given day. [Muse describes its subagents and browser agent](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse).
 - [Grok Bot reported 800,000 weekly paid users](https://www.fool.com/earnings/call-transcripts/2026/10/20/spacex-spcx-q3-2026-earnings-call-transcript/). Check [delegation](https://docs.grok.com/grok-bot/how-grok-bot-works), [shared access](https://docs.grok.com/grok-bot/faq) and [limits](https://docs.grok.com/x-subscription/grok-bot).
 - [WiseApp·Retail estimates for South Korea](https://www.ajupress.com/view/20261221134445141) put the weekly numbers for [Pickle](https://www.pickle.com/help/tasks/scheduled), [Claude Duet](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet), [NAVER Bird](https://www.navercorp.com/en/media/pressReleasesDetail?seq=10035011) and [KT Eum Cube](https://ax.kt.com/insights/tv-ai-kt-ai) above that threshold.
 
-For the [pair setups](pairs.md), check installed options directly. A [Dot](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot) may be able to start Work or Codex tasks with their own billing and limits. [Gemini Agent](https://support.google.com/gemini/answer/18648722?hl=en) can adjust its model. Google describes [Neon coordinating Helium workers](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/). Verify that the particular app can call them before routing on that basis.
+For the [pair setups](pairs.md), check installed options directly. A [Dot](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot) may be able to start Work or Codex tasks with their own billing and limits. [Gemini Agent](https://support.google.com/gemini/answer/18648722?hl=en) uses Helium by default in the ongoing agent chat. Gemini adjusts the model automatically there. Manual selection is unavailable in that chat. Google describes [Neon coordinating Helium subagents](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/). Verify that the particular app can call them before routing on that basis.
