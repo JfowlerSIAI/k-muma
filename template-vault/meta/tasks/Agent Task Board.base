@@ -25,7 +25,14 @@ views:
     and:
     - file.inFolder("meta/tasks")
     - file.ext != "base"
-    - Owner.contains("Human")
+    - or:
+      - Status == "Blocked on Human"
+      - Status == "Human to do"
+    - or:
+      - note["Deferred until"].isEmpty()
+      - date(note["Deferred until"]) <= today()
+    - '!note["Verified"].isEmpty()'
+    - '!note["Verified against"].isEmpty()'
     - file.name != "Agent Task Board — index"
     - file.name != "card-template"
   groupBy:
