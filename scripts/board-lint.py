@@ -62,7 +62,7 @@ def parse_frontmatter(text):
         if m:
             current = m.group(2).strip()
             fields[current] = scalar(current, m.group(3).strip())
-        elif line.lstrip().startswith("- ") and current == "Owner":
+        elif line.lstrip().startswith("- ") and current in ("Owner", "Watch issue"):
             fields[current] = (fields[current] + " " + line.lstrip()[2:].strip()).strip()
     return fields
 
@@ -92,6 +92,8 @@ def check_agenda(fields, problems, warnings):
             if key == "Verified" and day > date.today():
                 problems.append("Verified cannot be in the future")
     verified, deferred = dates.get("Verified"), dates.get("Deferred until")
+    if deferred and dates.get("Do by") and deferred > dates["Do by"]:
+        warnings.append("Deferred past the due date. Check the deadline.")
     if verified and deferred and verified < deferred <= date.today():
         warnings.append("Recheck source now that the deferral has ended.")
 
@@ -125,6 +127,12 @@ def attention(fields, today):
     if fields.get("Status") == "Done":
         return []
     flags = ["Watch issue"] if fields.get("Watch issue") else []
+    # A date can prompt a review. Only the log establishes 24h without progress.
+    if fields.get("Status") == "In progress":
+        last = fields.get("Last update") or fields.get("Claimed at", "")[:10]
+        if last != today.isoformat():
+            flags.append("Check progress")
+    deferred = None
     for key in ("Deferred until", "Do by"):
         raw = fields.get(key)
         if not raw:
@@ -135,10 +143,11 @@ def attention(fields, today):
             flags.append("Check " + key)
             continue
         if key == "Deferred until":
-            if when > today and fields.get("Status") in ("Human to do", "Blocked on Human"):
-                return flags
+            deferred = when
             if when <= today:
                 flags.append("Deferral ended")
+        elif deferred and deferred > today and deferred > when:
+            flags.append("Deferred past due date " + raw)
         elif when <= today + timedelta(days=1):
             flags.append("Due " + raw)
     return flags
@@ -169,7 +178,8 @@ def changes(folder, since):
         paths = git("ls-files", "-z", "--", "*.md")
         edits = dict.fromkeys(os.fsdecode(paths).split("\0")[:-1], "Initial")
     # Git selects candidates. No card bodies or private receipts enter the feed.
-    pattern = r"""^["']?(Do by|Deferred until|Watch issue)["']?:[[:space:]]*[^[:space:]]"""
+    pattern = (r"""^["']?((Do by|Deferred until)["']?:[[:space:]]*[^[:space:]]"""
+               r"""|Watch issue["']?:|Status["']?:.*In progress)""")
     timed = git("grep", "-I", "-z", "-l", "-E", pattern, "--", "*.md", allow_empty=True)
     items = []
     today = date.today()

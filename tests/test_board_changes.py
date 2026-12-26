@@ -82,10 +82,16 @@ class BoardChangesTest(unittest.TestCase):
         self.card("D", "Human to do", f"Deferred until: {today}")
         self.card("E", "Human to do", "Deferred until: 2099-01-01\nDo by: 2001-01-01")
         self.card("F", extra="Do by: 2026-02-29")
+        self.card("G", "In progress", 'Claimed at: "2020-01-01 09:00 ET"')
+        self.card("H", "In progress", f"Last update: {today}")
+        self.card("I", "Human to do", "Deferred until: 2099-01-01\nDo by: bad")
+        self.card("J", extra="Watch issue:\n- private")
         head = self.commit()
         self.assertEqual(self.read()["cursor"], head)
         rows = self.read(head)["items"]
         self.assertEqual([(r[0], r[-1]) for r in rows], [
             ("A.md", "Due " + str(today + timedelta(days=1))), ("C.md", "Watch issue"),
-            ("D.md", "Deferral ended"), ("F.md", "Check Do by"),
+            ("D.md", "Deferral ended"), ("E.md", "Deferred past due date 2001-01-01"),
+            ("F.md", "Check Do by"), ("G.md", "Check progress"), ("I.md", "Check Do by"),
+            ("J.md", "Watch issue"),
         ])

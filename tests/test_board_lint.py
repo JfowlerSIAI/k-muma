@@ -43,3 +43,4 @@ class BoardLintTest(unittest.TestCase):
         self.assertIn("future", self.check_card("Verified: 2099-01-01", 1))
         fields = "Verified: 2024-02-29\nVerified against: File\nDeferred until: 2024-03-01"
         self.assertIn("Recheck source", self.check_card(fields))
+        self.assertIn("Deferred past", self.check_card("Do by: 2099-01-07\nDeferred until: 2099-01-08"))
