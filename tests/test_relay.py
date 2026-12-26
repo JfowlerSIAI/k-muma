@@ -77,6 +77,7 @@ class RelayTest(unittest.TestCase):
         stopped = self.call("ack", "T17", 3, "A", "stopped")
         self.assertEqual(self.call("inbox", "prime"), [stopped])
         self.assertEqual(self.call("ack", "T17", 3, "A", "stopped"), stopped)
+        self.reject("ack", "T17", 3, "B", "stopped")
         self.call("revise", "T17", 4, "two")
         self.call("take", "T17", 5, "B")
         self.reject("reply", "T17", 2, "A", "obsolete")
@@ -155,7 +156,8 @@ class RelayTest(unittest.TestCase):
                 self.call("close", key, 3)
         db = sqlite3.connect(self.folder / "relay.sqlite3")
         with db:
-            db.execute("UPDATE notes SET updated_utc = datetime('now', '-30 days') WHERE id != 'new'")
+            db.execute("UPDATE notes SET updated_utc = datetime('now', '-7 days') WHERE id != 'new'")
+            db.execute("UPDATE notes SET updated_utc = datetime('now', '-6 days') WHERE id = 'new'")
         db.close()
         self.assertEqual(self.call("prune"), {"pruned": 1})
         self.assertEqual(self.call("prune"), {"pruned": 0})
@@ -182,6 +184,18 @@ class RelayTest(unittest.TestCase):
         self.reject("take", "Y", current["rev"], "A")
         self.assertEqual(self.call("ack", "Y", current["rev"], "B", "stopped")["status"], "paused")
 
+    def test_reply_racing_a_hold(self):
+        self.call("request", "Z", "check")
+        self.call("take", "Z", 1, "A")
+        commands = (("hold", "Z", 2), ("reply", "Z", 2, "A", "already done"))
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            winner = self.check_race(list(pool.map(lambda args: self.invoke(*args), commands)))
+        self.assertEqual(self.call("show", "Z"), winner)
+        if winner["status"] == "pausing":
+            self.call("ack", "Z", 3, "A", "already done")
+        self.assertEqual(self.call("inbox", "prime")[0]["reply"], "already done")
+        self.assertEqual(self.call("inbox", "peer"), [])
+
     def test_literal_arguments(self):
         self.assertEqual(self.call("request", "X", "--help")["request"], "--help")
         self.call("take", "X", 1, "A")
@@ -189,8 +203,9 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(self.call("revise", "X", 3, "-draft")["request"], "-draft")
         self.call("hold", "X", 4)
         self.assertEqual(self.call("ack", "X", 5, "A", "--help")["reply"], "--help")
-        literal = self.invoke("offer", "O", "-", data="-")
-        self.assertEqual(json.loads(literal.stdout)["reply"], "-")
+        for key, text in (("O", "-"), ("P", "--")):
+            literal = self.invoke("offer", key, "-", data=text)
+            self.assertEqual(json.loads(literal.stdout)["reply"], text)
         for args in (("request", "Y"), ("request", "Y", "two", "notes"), ("request", "../Y", "bad")):
             self.assertEqual(self.invoke(*args).returncode, 2)
         self.assertEqual(self.invoke("request", "--help").returncode, 0)

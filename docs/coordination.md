@@ -69,23 +69,23 @@ From the repository root, try this in a temporary directory.
 
 ```sh
 pair=$(mktemp -d)
-python3 scripts/relay.py "$pair" request T17 "Check the last train. No booking."
+python3 scripts/relay.py "$pair" request T17 "v1 Check the last train. No booking."
 python3 scripts/relay.py "$pair" inbox peer
 python3 scripts/relay.py "$pair" take T17 1 run1
 python3 scripts/relay.py "$pair" show T17
-python3 scripts/relay.py "$pair" reply T17 2 run1 "Train missed. No alert sent."
+python3 scripts/relay.py "$pair" reply T17 2 run1 "v1 Train missed. No alert sent."
 python3 scripts/relay.py "$pair" inbox prime
 python3 scripts/relay.py "$pair" close T17 3
 ```
 
-Agree on one private path and have each schedule read its inbox. Use a unique run ID for each worker. Start work only when that invocation of `take` succeeds and returns the expected JSON claim. A repeated claim fails even with the same run ID. On a conflict or lost reply, use `show` and reconcile with the worker and source before continuing. Recheck the current revision and any hold before acting.
+Agree on one private path and have each schedule read its inbox. Use a unique run ID for each worker. Start work only when that invocation of `take` succeeds and returns the expected JSON claim. A repeated claim fails even with the same run ID. On a conflict or lost reply, use `show` and reconcile with the worker and source before continuing. Recheck the current revision and any hold before acting. The relay's `rev` changes on each transition. Keep the assignment version in the brief and change it only when the assignment changes.
 
-For arbitrary text, pass `-` and send the body on standard input. This also works for a literal hyphen. Keep message text out of shell commands. Check the exit code and JSON before recording success.
+For arbitrary text, pass `-` and send the body on standard input. This also works for a literal `-` or `--`. Keep message text out of shell commands. Check the exit code and JSON before recording success.
 
 - `offer` sends an observation to the prime. An exact repeat of `request` or `offer` succeeds only while the original note is still at revision 1. Once it changes, use `show`. Closed IDs stay retired.
 - `hold` asks the claiming run to stop, check what happened and use `ack` with its own run ID. For an unclaimed request a peer may acknowledge with a new ID. Wait for acknowledgment before closing or revising. Save prior evidence before `revise`.
 - **Recovery.** Seeing a run ID in the inbox proves nothing about whether the worker stopped. Another run may use that ID to acknowledge only after confirming the original run has ended and checking the source for pending or completed actions. Record both findings in `ack`. If either is uncertain, leave the hold in place.
 - `audit` shows unresolved claims and holds. Claims never time out. A relay update cannot cancel an outside action.
-- `close` takes an item out of both inboxes. Keep needed evidence on the card. `prune` clears closed note contents after 30 days and keeps the IDs retired. This is logical removal.
+- `close` takes an item out of both inboxes. Keep needed evidence on the card. Run `prune` at the daily audit. It clears closed note contents after a week and keeps the IDs retired. This is logical removal.
 
-Run `python3 -B -m unittest discover -s tests` for the local checks. The examples and tests were run on Python 3.12.3.
+Run `python3 -B -m unittest discover -s tests` for the local checks. The tests were run on Python 3.12.3 and 3.13.16.

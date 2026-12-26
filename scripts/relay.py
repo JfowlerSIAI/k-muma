@@ -34,7 +34,7 @@ def arguments():
         "role", choices=("prime", "peer")
     )
     actions.add_parser("audit", help="list all unfinished items, including claimed and held work")
-    actions.add_parser("prune", help="clear note bodies 30 days after closure, keeping retired IDs")
+    actions.add_parser("prune", help="clear note bodies 7 days after closure, keeping retired IDs")
     for action, help_text in (
         ("show", "read the current note, even when held or closed"),
         ("request", "prime opens a new ID at revision 1"),
@@ -82,7 +82,7 @@ def exchange(db, a):
     if a.action == "prune":
         changed = db.execute("""UPDATE notes SET request = NULL, reply = NULL, run_id = NULL
             WHERE status = 'closed' AND (request IS NOT NULL OR reply IS NOT NULL)
-            AND updated_utc <= datetime('now', '-30 days')""")
+            AND updated_utc <= datetime('now', '-7 days')""")
         return {"pruned": changed.rowcount}
     if a.action in ("request", "offer"):
         db.execute("""CREATE TABLE IF NOT EXISTS notes (
