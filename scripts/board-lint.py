@@ -31,7 +31,7 @@ def scalar(key, value):
     quoted = re.fullmatch(r"""(["'])(.*)\1(?:\s+#.*)?""", value)
     if quoted:
         return quoted.group(2).strip()
-    value = re.split(r"(?:^|\s)#", value, 1)[0].strip()
+    value = re.split(r"(?:^|\s)#", value, maxsplit=1)[0].strip()
     if value.lower() in ("~", "null"):
         return ""
     if key == "Verified against" and (

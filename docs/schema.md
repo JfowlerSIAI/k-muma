@@ -20,9 +20,13 @@ Every card is a Markdown file in the board folder. The filename is the card's ti
 | Verified | date | on cards surfaced to the human as actionable | The day the card's premise was checked against its authoritative source |
 | Verified against | short text | with Verified | The source actually checked: the live page, the account, the file itself |
 
-Both human views use Status, so an agent can keep ownership while waiting for a decision. A future **Deferred until** date moves the card to **Deferred**. A card you write yourself stays visible even if you haven't checked its source yet.
+The board's **Human** view and the **Human agenda** show two statuses. Use **Human to do** for a task you'll do yourself and **Blocked on Human** for a decision an agent needs from you. The agent can keep ownership. The template starts in **Inbox**. You'll find those cards on the full board even if you're the owner. Change the status to put one on your agenda.
 
-Check flagged cards in **Needs verification** before asking anyone to act. Recheck the source when a deferral ends. The linter warns about missing verification. A malformed date or a future verification date fails the check. Use YYYY-MM-DD. Obsidian can adjust impossible dates, so the linter reads the original text. If you rename the human statuses, update the filters and the linter too.
+Cards in either human status stay visible without verification. A future **Deferred until** date moves them to **Deferred** until that date.
+
+Check flagged cards in **Needs verification** before asking anyone to act. Recheck the source when a deferral ends.
+
+The linter checks dates only for those two human statuses. It reads **Verified**, **Deferred until**, **Do by** and **Last update** from the original text because Obsidian can adjust impossible dates. Missing verification gets a warning. A malformed date or a future verification date fails the check. Use YYYY-MM-DD. If you rename the human statuses, update the filters and the linter too.
 
 Rating anchors: **Effort** S is under an hour of agent work, M is a sitting, L is a multi-session build, XL is a project in its own right. **Intelligence** High is ambiguous or expensive to get wrong, Medium is a known method with judgment in it, Low is mechanical and checkable by count or diff.
 
