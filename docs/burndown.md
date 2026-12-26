@@ -1,6 +1,6 @@
 # The burndown spends paid agent capacity before it expires
 
-For [assistants sharing a subscription with the person](../skills/k-muma/references/capacity.md), the prime can estimate a reserve from three weeks of usage. Choose one spending plan for each allowance.
+Choose one plan per allowance. For a [subscription shared with the person](../skills/k-muma/references/capacity.md), the prime can use three weeks of usage to estimate how much to keep in reserve. In that case the prime assigns each batch and the glide path below stays off.
 
 ## The problem the burndown solves
 

@@ -1,8 +1,10 @@
 # Working the board: the Konik Method for Utilizing Multiple Agents
 
+For a request to set up personal assistants from this repository, start with [the chat instructions](skills/k-muma/SKILL.md). The sample cards are examples.
+
 This file teaches an agent to work the shared kanban board in `meta/tasks/`. The board index (`meta/tasks/Agent Task Board — index.md`) is the full rulebook; this file is the short version an agent reads at the start of every session.
 
-If the person has chosen a prime on the recurring work registry, use [the coordination rules](docs/coordination.md) for those jobs. The prime routes within each agent’s permissions, audits once daily and manages shared allowances. Keep one board writer per outcome. The rules below cover the usual board setup.
+If the person has chosen a prime on the recurring work registry, use [the coordination rules](docs/coordination.md) for those jobs. The prime routes within each agent’s permissions, audits once daily and manages shared allowances. Keep one board writer per outcome. That choice takes precedence over the default routing and spending rules below.
 
 ## Before you work
 

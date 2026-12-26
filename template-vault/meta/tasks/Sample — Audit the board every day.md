@@ -5,7 +5,7 @@ Owner:
 - Recurring
 Priority: P1 Now
 Area: Operations
-Summary: Every agent audits the board daily for stale claims, wrong statuses, and decisions the human made that never reached their cards.
+Summary: Check daily for stale claims, wrong statuses and decisions that never reached their cards. The prime does this when designated.
 Effort: M
 Intelligence: Medium
 Last update: 2026-01-05

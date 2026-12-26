@@ -5,7 +5,7 @@ Owner:
 - Recurring
 Priority: P1 Now
 Area: Operations
-Summary: Every agent's recurring routines live on this one card, so any agent can pick up another agent's routine during a burndown.
+Summary: List the board’s recurring routines, who runs each one and which can run during a burndown.
 Effort: S
 Intelligence: Low
 Last update: 2026-01-05
@@ -22,7 +22,7 @@ Each agent lists its routines, its subscription reset day, and which kind each r
 
 ## Coordination (optional)
 
-If one agent coordinates the others, name it here. List the board writer, job and alert owner for each routine, shared allowances and any backup for urgent work. Keep personal permissions in each agent's own account.
+If one agent coordinates the others, name it here. List the board writer, job and alert owner for each routine, one spending plan per allowance and any backup for urgent work. Keep personal permissions in each agent's own account.
 
 ## Registered routines (sample)
 

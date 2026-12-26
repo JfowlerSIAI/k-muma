@@ -20,9 +20,9 @@ git archive --format=zip -o k-muma-gemini.zip HEAD:skills/k-muma
 
 ## When the prime runs the board
 
-The prime owns the daily audit, the human agenda and the plan for spare capacity. Put that choice and the prime’s name on the existing recurring work registry. Use one audit and one spending plan per allowance. Change the corresponding routine owners before retiring old schedules. Leave independent work alone.
+The prime owns the daily audit, the human agenda and the plan for spare capacity. Put that choice and the prime’s name on the existing recurring work registry. Use one audit and one spending plan per allowance. For a shared reserve, retire the old pace guard for that allowance. Confirm the new audit schedule, replace All with the prime’s name on the audit card and retire duplicate audits. Leave independent work alone.
 
-One agent with vault access records each coordinated outcome. It can be the prime or a designated board writer. Keep personal instructions, tests and messages out of the cards. If the assistants can't access your vault, keep their work separate until an authorized writer can reconcile it.
+One agent with vault access records each coordinated outcome. It can be the prime or a designated board writer. Record only work that belongs on this board. Keep personal instructions, tests and messages out of the cards. If the assistants can't access your vault, keep their work separate until an authorized writer can reconcile it.
 
 | What happened | What the writer does |
 |---|---|
