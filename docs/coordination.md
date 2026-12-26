@@ -2,6 +2,22 @@
 
 Give [the setup link](../skills/k-muma/SKILL.md) to the assistant you want to coordinate the others. Tell it if you already use a board. You can use the board as you do now or have the prime keep it up to date.
 
+## Keeping the instructions
+
+If your assistant can save the arrangement in its own instructions or routine, that’s enough. You can also install the [skill folder](../skills/k-muma) to keep the setup and reference files together.
+
+<details>
+<summary>Make an upload for Claude or Gemini</summary>
+
+From the repository root, use the command for your app. [Claude](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) takes a folder inside the ZIP. [Gemini](https://support.google.com/gemini/answer/17094296?hl=en) takes the skill file at the top level.
+
+```sh
+git archive --format=zip --prefix=k-muma/ -o k-muma-claude.zip HEAD:skills/k-muma
+git archive --format=zip -o k-muma-gemini.zip HEAD:skills/k-muma
+```
+
+</details>
+
 ## When the prime runs the board
 
 The prime owns the daily audit, the human agenda and the plan for spare capacity. Put that choice and the prime’s name on the existing recurring work registry. Use one audit and one spending plan per allowance. Change the corresponding routine owners before retiring old schedules. Leave independent work alone.

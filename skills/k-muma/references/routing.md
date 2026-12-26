@@ -20,4 +20,4 @@ Checked 2026-12-25. Review by 2027-01-08. Use one matching line and the person's
 
 For any personal setup, record the actual route, model choice if known, specialist, access, limits and last successful check. Test each scheduled path separately. If a specific model is required and the app decides automatically, use a verifiable alternative or flag the constraint. Send only the minimum permitted brief to a specialist and have the parent return one result.
 
-[Evidence and fortnightly update procedure](../../../docs/routing-sources.md)
+[Evidence and fortnightly update procedure](evidence.md)
