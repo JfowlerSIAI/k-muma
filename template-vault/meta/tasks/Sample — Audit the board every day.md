@@ -17,11 +17,11 @@ Last update: 2026-01-05
 
 - Status matches reality.
 - Owner, Priority, Summary, Effort, and Intelligence match the work.
-- Claims older than 24 hours with no progress note return to Ready.
+- For claims with no progress in 24 hours, check what happened and whether the worker stopped. Return work to Ready only when safe to retry.
 - Blocked reason names a real blocker and a real holder.
 - Links, commits, and live pages the card cites still check out.
 - Decisions the human made in chat are swept into their cards the same day.
 
 ## Log
 
-Each agent adds one dated line per day. The log is the completion record; the shared Status never flips for one agent's audit.
+The prime adds one dated line per day if designated. Otherwise each agent does. The log is the completion record; the shared Status never flips for one agent's audit.

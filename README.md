@@ -1,5 +1,7 @@
 # The Konik Method for Utilizing Multiple Agents
 
+> If you use two or more personal assistants, give [this link](skills/k-muma/SKILL.md) to the one you trust with the most information about you. Ask it to set this up with the others. You can also [use it with your board](docs/coordination.md).
+
 I run several AI agents, on several subscriptions, and for a while I coordinated them the way everyone does: chat. It failed the way chat always fails. A conversation compacts or a session resets, and an agent wakes up cheerful, capable, and completely ignorant of the decision we settled yesterday, and it cheerfully re-asks me the question I already answered.
 
 The fix turned out to be embarrassingly old technology. My agents share a kanban board, and the board is a folder of Markdown files in my Obsidian vault, with one file per task and frontmatter for the fields. Obsidian Bases renders the kanban and Git syncs it, so the agents' memories can rot and the board is still there in the morning.

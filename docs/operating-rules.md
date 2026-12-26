@@ -12,7 +12,7 @@ When a situation changes — the human decides something in chat, a check shows 
 
 ## Claims prevent collisions
 
-Two agents can pick the same Ready card before either edit syncs. Claiming therefore has a protocol: set Claimed by and Claimed at, flip Status to In progress, sync, and re-read the card before starting. A claim older than 24 hours with no progress note is stale, and the daily audit returns the card to Ready. Shared cards (Owner All or Recurring) are never claimed by flipping the shared Status; each agent logs its own dated line on the card.
+Two agents can pick the same Ready card before either edit syncs. Claiming therefore has a protocol: set Claimed by and Claimed at, flip Status to In progress, sync, and re-read the card before starting. A claim older than 24 hours with no progress note is stale, and the daily audit checks whether the worker stopped and what happened at the source. Return unfinished work to Ready only when safe to retry. Use Waiting with the reason if an action may still be in flight. Shared cards (Owner All or Recurring) are never claimed by flipping the shared Status; each agent logs its own dated line on the card.
 
 When two claims collide, the first claim to sync wins. The losing agent pulls, re-reads the card, and takes different work. Nobody starts work on a claim the synced card does not show.
 
@@ -26,9 +26,9 @@ A card's premise is checked against the authoritative source before the card is 
 
 Cards that need the human sit in Blocked on Human or Human to do. Blocked on Human cards name the exact ask in Blocked reason; Human to do cards carry the ask in the card itself. Both link the thing to act on at the top. The human clears the lane in one sitting instead of being pinged per decision. Nothing that only the human can supply is invented, guessed, or worked around.
 
-## Every agent audits the board daily
+## Audit the board daily
 
-Each agent audits at least daily: status against reality, ratings against the work, stale claims, dead links, duplicate cards merged or cross-linked, and the human's same-day decisions swept into their cards. The audit is itself a Recurring card, and each agent's dated log line on it is the record that the audit ran.
+With [a designated prime](coordination.md), the prime does this once daily and each partner reports changes only. Otherwise each agent audits at least daily: status against reality, ratings against the work, stale claims, dead links, duplicate cards merged or cross-linked, and the human's same-day decisions swept into their cards. The auditor leaves a dated entry on the recurring audit card.
 
 ## Recurring work is registered, or it does not exist
 

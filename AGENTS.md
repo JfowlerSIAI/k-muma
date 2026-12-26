@@ -2,6 +2,8 @@
 
 This file teaches an agent to work the shared kanban board in `meta/tasks/`. The board index (`meta/tasks/Agent Task Board — index.md`) is the full rulebook; this file is the short version an agent reads at the start of every session.
 
+If the person has chosen a prime on the recurring work registry, use [the coordination rules](docs/coordination.md) for those jobs. The prime routes within each agent’s permissions, audits once daily and manages shared allowances. Keep one board writer per outcome. The rules below cover the usual board setup.
+
 ## Before you work
 
 1. Pull the latest sync of the board folder. The current card beats your memory of the card, every time.
@@ -12,7 +14,7 @@ This file teaches an agent to work the shared kanban board in `meta/tasks/`. The
 - Claim before you work: set **Claimed by** and **Claimed at**, flip **Status** to In progress, push, and re-read the card before starting. Exception: cards owned by **All** or **Recurring** are never claimed by flipping the shared Status; log your dated line on the card instead.
 - Routing follows **Intelligence** first, **Owner** second. High goes to the strongest reasoning agent, Medium to the workhorse agents, Low to scripts. Do not take a card outside your tier when a routed agent is available.
 - The claim, the exact next step, and the results or blockers go on the card. Chat is not the record.
-- A claim older than 24 hours with no progress note is stale; expect the daily audit to return the card to Ready.
+- A claim older than 24 hours with no progress note is stale; check whether the work stopped and what happened at the source before returning it to Ready. Use Waiting when the outcome is uncertain.
 
 ## Updating
 

@@ -1,5 +1,7 @@
 # The burndown spends paid agent capacity before it expires
 
+For [assistants sharing a subscription with the person](../skills/k-muma/references/capacity.md), the prime can estimate a reserve from three weeks of usage. Choose one spending plan for each allowance.
+
 ## The problem the burndown solves
 
 Agent subscriptions sell capacity in windows: a weekly allowance that resets on a fixed day, a shorter burst window inside it, a monthly plan. Capacity that is unused when the window resets is gone, and the money is already spent. Capacity overspent is worse: the work stops, or it spills into paid overage.

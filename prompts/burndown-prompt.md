@@ -6,6 +6,8 @@ Fill in the bracketed numbers from the pace guard's latest reading, then hand th
 
 You are running a burndown wave against a shared kanban board.
 
+If the registry names a prime, take only the batch it reserved for this window. Check each worker’s own permissions and allowance. Skip any workflow still waiting for its trigger.
+
 **The numbers.** Current usage is [USED]% of the [WINDOW] window. The glide toward a [TARGET]% landing at reset ([RESET TIME]) is [GLIDE]%, and today's working target is [WORKING TARGET]%. This wave exists to close a gap of about [GAP] points. A wave that moves the meter a fraction of the gap is a failed wave; size your batches accordingly.
 
 **Where the work comes from.** Pull from the board, in this order:

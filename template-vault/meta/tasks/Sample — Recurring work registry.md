@@ -20,6 +20,10 @@ Every recurring routine is registered here, split into two kinds:
 
 Each agent lists its routines, its subscription reset day, and which kind each routine is.
 
+## Coordination (optional)
+
+If one agent coordinates the others, name it here. List the board writer, job and alert owner for each routine, shared allowances and any backup for urgent work. Keep personal permissions in each agent's own account.
+
 ## Registered routines (sample)
 
 - **Audit the board every day** — Owner All + Recurring — burndown-eligible. See the audit card.
