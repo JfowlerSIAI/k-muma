@@ -87,9 +87,25 @@ For arbitrary text, pass `-` and send the body on standard input. This also work
 - `offer` sends an observation to the prime. An exact repeat of `request` or `offer` succeeds only while the original note is still at revision 1. Once it changes, use `show`. Closed IDs stay retired.
 - `hold` asks the claiming run to stop, check what happened and use `ack` with its own run ID. For an unclaimed request a peer may acknowledge with a new ID. Wait for acknowledgment before closing or revising. Save evidence of any prior action before replacing the brief.
 - The relay rejects `revise` on a paused job. Once the person agrees to resume, use `revise --resume T17 4 "v2 Approved in chat. Check the train again."` with the current ID and revision. The new brief starts with `RESUME`. The executor still checks the person's approval in its own app before acting. The relay can't verify consent.
-- **Short checks.** After the first request, run `python3 scripts/relay.py "$pair" changes`. Each reader keeps its own cursor for that pair. If it returns 12, the next read is `python3 scripts/relay.py "$pair" changes --since 12`. You get each changed ID's current revision and status once per read, including holds and closures. Use `show` for details. Save the new cursor only after handling the list. Repeat the old read after an interruption. Start from zero if the database changes. Check outstanding work, holds and deadlines even on an empty read.
 - **Recovery.** Seeing a run ID in the inbox proves nothing about whether the worker stopped. Another run may use that ID to acknowledge only after confirming the original run has ended and checking the source for pending or completed actions. Record both findings in `ack`. If either is uncertain, leave the hold in place.
 - `audit` shows unresolved claims and holds. Claims never time out. A relay update cannot cancel an outside action.
 - `close` takes an item out of both inboxes. Keep needed evidence on the card. Run `prune` at the daily audit. It clears closed note contents after a week and keeps the IDs retired. This is logical removal.
+
+### Short checks on the same computer
+
+Run `python3 scripts/relay.py "$pair" changes` for current open work. Each reader keeps its own cursor for this pair. If it returns 12, the next read is `python3 scripts/relay.py "$pair" changes --since 12`. You get each changed ID's latest revision and status, including holds and closures. Use `show` for details. Save the cursor after handling the list. Repeat the old read after an interruption. Start without `--since` if the database changes. Check pending work, holds and deadlines even on an empty read.
+
+For an ongoing watch, register the first expected check before relying on it. Use a fresh ID for each assignment version. Times below are illustrative. Replace them with future UTC times.
+
+```sh
+python3 scripts/relay.py "$pair" watch F1-v1 0 start --next 2027-01-05T12:00Z --grace 45
+python3 scripts/relay.py "$pair" watch F1-v1 1 failed
+python3 scripts/relay.py "$pair" changes
+python3 scripts/relay.py "$pair" watch F1-v1 2 ok --next 2027-01-05T15:00Z
+```
+
+Read `watch F1-v1` before checking the source. Use that revision to report the result immediately. A failed check preserves the previous success and deadline. Record `ok` only after a fresh source check. On conflict, read the current record and reconcile before proceeding. Never replay an old result against a newer revision.
+
+Each `changes` read flags failed checks and missing reports past the agreed grace period, even with an unchanged cursor. Apply the job's failure policy once per incident. The relay neither wakes an app nor checks the source itself. After the watch has been stopped in the acting app, retire its record with `watch F1-v1 3 end` using the current revision.
 
 Run `python3 -B -m unittest discover -s tests` for the local checks. The tests were run on Python 3.12.3 and 3.13.16.

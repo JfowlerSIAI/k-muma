@@ -56,6 +56,53 @@ class RelayTest(unittest.TestCase):
         self.reject("changes", "--since", closed["cursor"] + 1)
         self.reject("changes", "--since", -1)
 
+    def test_quiet_check_missed_check_and_recovery(self):
+        start = self.call("watch", "F1-v1", 0, "start", "--next", "2099-01-01T12:00Z", "--grace", 45)
+        self.assertIsNone(start["last_success"])
+        self.assertEqual(self.call("changes")["watches"], [])
+        ok = self.call("watch", "F1-v1", 1, "ok", "--next", "2099-01-01T15:00Z")
+        self.assertTrue(ok["last_success"])
+        self.call("offer", "Q", "short-lived")
+        self.call("close", "Q", 1)
+        self.assertEqual(self.call("changes")["changes"], [])
+        self.assertEqual(self.call("changes", "--since", 0)["changes"][0]["status"], "closed")
+        self.call("offer", "P", "separate job")
+        after = ("changes", "--since", self.call("changes")["cursor"])
+        # Simulate the clock passing without sleeping or touching another note.
+        db = sqlite3.connect(self.folder / "relay.sqlite3")
+        for minutes in (5, 46):
+            with db:
+                db.execute("UPDATE watches SET next_utc = datetime('now', ?)", (f"-{minutes} minutes",))
+            result = self.call(*after)
+            self.assertEqual(result["changes"], [])
+            self.assertEqual([w["issue"] for w in result["watches"]], [] if minutes == 5 else ["overdue"])
+        db.close()
+        failed = self.call("watch", "F1-v1", 2, "failed")
+        self.assertEqual(failed["last_success"], ok["last_success"])
+        self.assertEqual(self.call(*after)["watches"][0]["issue"], "failed")
+        self.reject("watch", "F1-v1", 2, "ok", "--next", "2099-02-01T12:00Z")
+        self.assertEqual(self.call("watch", "F1-v1"), failed)
+        self.call("watch", "F1-v1", 3, "ok", "--next", "2099-01-01T18:00Z")
+        self.assertEqual(self.call(*after)["watches"], [])
+        self.call("watch", "F1-v1", 4, "end")
+        self.reject("watch", "F1-v1", 5, "failed")
+        self.assertEqual(self.call("inbox", "prime")[0]["id"], "P")
+
+    def test_watch_requires_a_real_schedule_and_rejects_conflicts(self):
+        future = ("--next", "2099-01-01T12:00Z")
+        for due in ("noon", "2026-02-30T12:00Z", "2000-01-01T12:00Z", "2099-01-01T12:00"):
+            self.reject("watch", "W", 0, "start", "--next", due, "--grace", 30)
+        self.reject("watch", "W", 0, "start", *future, "--grace", -1)
+        self.reject("watch", "W", 0, "start", *future)
+        self.call("watch", "W", 0, "start", *future, "--grace", 30)
+        self.reject("watch", "W", 1, "ok")
+        self.reject("watch", "W", 1, "failed", *future)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            cmds = (("watch", "W", 1, "ok", *future), ("watch", "W", 1, "failed"))
+            results = list(pool.map(lambda args: self.invoke(*args), cmds))
+        self.assertEqual(sorted(r.returncode for r in results), [0, 1])
+        self.assertEqual(self.call("watch", "W")["rev"], 2)
+
     def test_retries_and_closed_id(self):
         note = self.call("request", "T17", "check train")
         self.assertEqual(note["rev"], 1)

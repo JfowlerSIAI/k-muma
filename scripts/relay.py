@@ -8,6 +8,7 @@ No message grants authority or runs an action.
 
 import argparse
 from contextlib import closing
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -28,14 +29,20 @@ TRANSITIONS = {
 
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path, help="private folder, created by the first request")
+    parser.add_argument("folder", type=Path, help="private folder for one pair")
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("inbox", help="list pending notes without consuming them").add_argument(
         "role", choices=("prime", "peer")
     )
     actions.add_parser("changes", help="show the latest state of changed IDs, without note text").add_argument(
-        "--since", type=int, default=0, help="last cursor handled for this pair (default: start from zero)"
+        "--since", type=int, help="last cursor handled for this pair (default: open work)"
     )
+    watch = actions.add_parser("watch", help="read one watch, or record a source check at its current revision")
+    watch.add_argument("id")
+    watch.add_argument("rev", type=int, nargs="?", help="use 0 to start a new watch")
+    watch.add_argument("state", nargs="?", choices=("start", "ok", "failed", "end"))
+    watch.add_argument("--next", dest="due", help="next expected check in UTC, e.g. 2027-01-05T12:00Z")
+    watch.add_argument("--grace", type=int, help="acceptable lateness in minutes")
     actions.add_parser("audit", help="list all unfinished items, including claimed and held work")
     actions.add_parser("prune", help="clear note bodies 7 days after closure, keeping retired IDs")
     for action, help_text in (
@@ -69,7 +76,46 @@ def arguments():
         args.text = sys.stdin.read() if args.text[0] == "-" else args.text[0]
         if not args.text.strip():
             parser.error("provide a nonempty note")
+    args.creates = args.action in ("request", "offer") or (args.action == "watch" and args.state == "start")
     return args
+
+
+def watch(db, a):
+    db.execute("""CREATE TABLE IF NOT EXISTS watches (
+        id TEXT PRIMARY KEY, rev INTEGER, state TEXT, next_utc TEXT, grace_minutes INTEGER,
+        last_success TEXT, last_report TEXT)""")
+    query = "SELECT * FROM watches WHERE id = ?"
+    row = db.execute(query, (a.id,)).fetchone()
+    if a.state is None:
+        if a.rev is not None or a.due is not None or a.grace is not None or not row:
+            raise ValueError("read an existing watch by ID alone")
+        return dict(row)
+    if a.rev != (row["rev"] if row else 0) or (row and row["state"] == "end"):
+        raise ValueError("stale or retired watch, read the current watch before continuing")
+    if (a.state == "start") != (row is None):
+        raise ValueError("use start once per watch")
+    if (a.state in ("start", "ok")) != (a.due is not None):
+        raise ValueError("supply --next only for start and successful checks")
+    if (a.state == "start") != (a.grace is not None) or (a.grace is not None and a.grace < 0):
+        raise ValueError("give a nonnegative --grace in minutes when starting a watch")
+    now = datetime.now(timezone.utc)
+    if a.due is not None:
+        due = datetime.strptime(a.due, "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
+        if due <= now:
+            raise ValueError("next check must be in the future")
+        grace = a.grace if not row else row["grace_minutes"]
+        if grace > (datetime.max.replace(tzinfo=timezone.utc) - due).total_seconds() // 60:
+            raise ValueError("grace period exceeds the calendar")
+        a.due = due.strftime("%Y-%m-%d %H:%M:%S")
+    stamp = now.strftime("%Y-%m-%d %H:%M:%S")
+    if not row:
+        db.execute("INSERT INTO watches VALUES (?, 1, 'start', ?, ?, NULL, NULL)", (a.id, a.due, a.grace))
+    else:
+        db.execute("""UPDATE watches SET rev = rev + 1, state = ?, next_utc = COALESCE(?, next_utc),
+            last_success = CASE WHEN ? = 'ok' THEN ? ELSE last_success END,
+            last_report = CASE WHEN ? = 'end' THEN last_report ELSE ? END WHERE id = ?""",
+            (a.state, a.due, a.state, stamp, a.state, stamp, a.id))
+    return dict(db.execute(query, (a.id,)).fetchone())
 
 
 def changes(db, since):
@@ -84,11 +130,18 @@ def changes(db, since):
                 INSERT OR REPLACE INTO positions(id) VALUES (NEW.id);
             END""")
     cursor = db.execute("SELECT COALESCE(MAX(seq), 0) FROM positions").fetchone()[0]
-    if not 0 <= since <= cursor:
-        raise ValueError("invalid cursor for this pair, read changes from zero")
+    if since is not None and not 0 <= since <= cursor:
+        raise ValueError("invalid cursor for this pair, read changes without --since")
     rows = db.execute("""SELECT notes.id, rev, status FROM positions JOIN notes USING (id)
-        WHERE seq > ? ORDER BY seq""", (since,))
-    return {"cursor": cursor, "changes": [dict(row) for row in rows]}
+        WHERE seq > ? AND (? OR status != 'closed') ORDER BY seq""", (since or 0, since is not None))
+    result = {"cursor": cursor, "changes": [dict(row) for row in rows]}
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='watches'").fetchone():
+        issues = db.execute("""SELECT * FROM watches WHERE state != 'end'
+            AND (state = 'failed' OR CURRENT_TIMESTAMP > datetime(next_utc, grace_minutes || ' minutes'))
+            ORDER BY next_utc, id""")
+        result["watches"] = [dict(row, issue="failed" if row["state"] == "failed" else "overdue")
+                             for row in issues]
+    return result
 
 
 def exchange(db, a):
@@ -110,10 +163,13 @@ def exchange(db, a):
             WHERE status = 'closed' AND (request IS NOT NULL OR reply IS NOT NULL)
             AND updated_utc <= datetime('now', '-7 days')""")
         return {"pruned": changed.rowcount}
-    if a.action in ("request", "offer"):
+    if a.creates:
         db.execute("""CREATE TABLE IF NOT EXISTS notes (
             id TEXT PRIMARY KEY, rev INTEGER, status TEXT, run_id TEXT, request TEXT, reply TEXT,
             updated_utc TEXT DEFAULT CURRENT_TIMESTAMP)""")
+    if a.action == "watch":
+        return watch(db, a)
+    if a.action in ("request", "offer"):
         new = ("open", a.text, None) if a.action == "request" else ("replied", None, a.text)
         db.execute("INSERT OR IGNORE INTO notes (id, rev, status, request, reply) VALUES (?, 1, ?, ?, ?)",
                    (a.id, *new))
@@ -163,7 +219,7 @@ def main():
     if os.name != "posix":
         raise ValueError("the relay requires a POSIX host")
     os.umask(0o077)
-    if a.action in ("request", "offer"):
+    if a.creates:
         a.folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     info = a.folder.lstat()
     if not a.folder.is_dir() or a.folder.is_symlink() or info.st_uid != os.getuid() or info.st_mode & 0o077:
@@ -175,8 +231,8 @@ def main():
         info = path.stat()
         if info.st_uid != os.getuid() or info.st_mode & 0o077:
             raise ValueError("expected a private relay database")
-    elif a.action not in ("request", "offer"):
-        raise ValueError("expected a local relay database, start with request")
+    elif not a.creates:
+        raise ValueError("expected a local relay database, start with request, offer or a watch")
     with closing(sqlite3.connect(path)) as db, db:
         db.row_factory = sqlite3.Row
         result = exchange(db, a)
