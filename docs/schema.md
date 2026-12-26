@@ -31,6 +31,6 @@ The linter checks dates only for those two human statuses. It reads **Verified**
 
 Rating anchors: **Effort** S is under an hour of agent work, M is a sitting, L is a multi-session build, XL is a project in its own right. **Intelligence** High is ambiguous or expensive to get wrong, Medium is a known method with judgment in it, Low is mechanical and checkable by count or diff.
 
-[Between audits](coordination.md#between-audits), `--changes` lists edits, dates, progress to check and unresolved watch issues. A deferral past a deadline gets a warning. The human agenda still honors the deferral.
+[Between audits](coordination.md#between-audits), the optional Git read `--changes` lists edits, deadlines, progress to check and recorded watch issues. Deferrals past deadlines get a warning. The human agenda still honors the deferral.
 
-`scripts/board-lint.py` validates the machine-checkable parts of this schema: frontmatter parses, Status is a lifecycle value, Owner and Summary are present, ratings are in range, and Blocked on Human cards carry a Blocked reason.
+`scripts/board-lint.py` checks the template's flat fields, including status, owner, summary, ratings and the required Blocked reason for Waiting and Blocked on Human. Keep dates and source references on one line. Use plain names or a list for Owner. Clear a Watch issue by removing the entry or setting the list to `[]`.

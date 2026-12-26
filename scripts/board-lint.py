@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Agent Board card frontmatter. Stdlib only.
-
-Usage: board-lint.py <tasks-folder>
-Checks every .md card (except the board index and the card template) for:
-  - parseable frontmatter with the required keys
-  - Status in the seven lifecycle values
-  - Owner present and non-empty
-  - Summary present and non-empty
-  - Effort in S/M/L/XL and Intelligence in High/Medium/Low when present
-  - Blocked reason present when Status is Blocked on Human or Waiting
-  - YYYY-MM-DD dates on cards in the human lane
-Missing verification is a warning. Exit code 1 only when a card fails.
-
-Use the separate --changes [COMMIT] mode on a synced Git board for a short
-list of edits and time-sensitive cards. This read neither lints nor claims.
-"""
+"""Check Markdown task cards with Python. Optional --changes uses a synced Git checkout."""
 import argparse
 from datetime import date, timedelta
 import json
@@ -24,78 +9,63 @@ import re
 import subprocess
 import sys
 
-STATUSES = {
-    "Inbox", "Ready", "In progress", "Waiting",
-    "Blocked on Human", "Human to do", "Done",
-}
-EFFORTS = {"S", "M", "L", "XL"}
-INTELLIGENCE = {"High", "Medium", "Low"}
+STATUSES = {"Inbox", "Ready", "In progress", "Waiting", "Blocked on Human", "Human to do", "Done"}
 SKIP = {"Agent Task Board — index.md", "card-template.md"}
+DATES = ("Verified", "Deferred until", "Do by", "Last update")
 
 
 def scalar(key, value):
-    # A quoted source like "#412 on the tracker" is text, not a comment.
-    quoted = re.fullmatch(r"""(["'])(.*)\1(?:\s+#.*)?""", value)
+    # Keep a literal # inside a quoted value, even if the comment contains quotes.
+    quoted = re.fullmatch(r"""("(?:\\.|[^"\\])*"|'(?:''|[^'])*')(?:\s+#.*)?""", value)
     if quoted:
-        return quoted.group(2).strip()
+        return quoted[1][1:-1].strip()
     value = re.split(r"(?:^|\s)#", value, maxsplit=1)[0].strip()
     if value.lower() in ("~", "null"):
         return ""
-    if key == "Verified against" and (
-        value.lower() in ("true", "false") or value.startswith(("[", "{"))
-        or re.fullmatch(r"[+-]?\d+(\.\d+)?", value)
-    ):
+    if key in ("Owner", "Watch issue") and re.fullmatch(r"""\[\s*(?:''|"")?\s*\]""", value):
+        return ""
+    if key == "Verified against" and (value.lower() in ("true", "false") or
+            value.startswith(("[", "{")) or re.fullmatch(r"[+-]?\d+(\.\d+)?", value)):
         return ""
     return value
 
 
 def parse_frontmatter(text):
-    if not text.startswith("---\n"):
+    """Read the template's flat fields, owner lists and watch lists only."""
+    if not text.startswith("---\n") or "\n---" not in text[4:]:
         return None
-    end = text.find("\n---", 4)
-    if end == -1:
-        return None
-    fields = {}
-    current = None
-    for line in text[4:end].splitlines():
-        m = re.match(r"""^(["']?)([A-Za-z ]+)\1:\s*(.*)$""", line)
+    fields, current, indent = {}, None, None
+    for line in text[4:].split("\n---", 1)[0].splitlines():
+        item = line.lstrip()
+        if not item or item.startswith("#"):
+            continue
+        if current in ("Owner", "Watch issue") and item.startswith("- "):
+            depth = len(line) - len(item)
+            if indent in (None, depth):
+                indent = depth
+                fields[current] = (fields[current] + " " + scalar(current, item[2:].strip())).strip()
+                continue
+        if current in DATES and (item != line or item.startswith("- ")):
+            fields[current] = (fields[current] + " " + scalar(current, item)).strip()
+            continue
+        # Every other line closes a list, even an unfamiliar key or nested mapping.
+        current, indent = None, None
+        m = re.fullmatch(r"""(["']?)([A-Za-z ]+)\1:\s*(.*)""", line)
         if m:
-            current = m.group(2).strip()
-            fields[current] = scalar(current, m.group(3).strip())
-        elif line.lstrip().startswith("- ") and current in ("Owner", "Watch issue"):
-            fields[current] = (fields[current] + " " + line.lstrip()[2:].strip()).strip()
+            key = m[2].strip()
+            fields[key] = scalar(key, m[3].strip())
+            if not m[3] or m[3].startswith("#"):
+                current = key
     return fields
 
 
-def card_date(raw):
-    day = date.fromisoformat(raw)
-    if day.isoformat() != raw:
-        raise ValueError
-    return day
-
-
-def check_agenda(fields, problems, warnings):
-    missing = [key for key in ("Verified", "Verified against") if not fields.get(key)]
-    if missing:
-        warnings.append(f"Needs verification. Missing {' and '.join(missing)}.")
-    dates = {}
-    for key in ("Verified", "Deferred until", "Do by", "Last update"):
-        raw = fields.get(key)
-        if not raw:
-            continue
-        try:
-            day = card_date(raw)
-        except ValueError:
-            problems.append(f"{key} needs a date in YYYY-MM-DD format")
-        else:
-            dates[key] = day
-            if key == "Verified" and day > date.today():
-                problems.append("Verified cannot be in the future")
-    verified, deferred = dates.get("Verified"), dates.get("Deferred until")
-    if deferred and dates.get("Do by") and deferred > dates["Do by"]:
-        warnings.append("Deferred past the due date. Check the deadline.")
-    if verified and deferred and verified < deferred <= date.today():
-        warnings.append("Recheck source now that the deferral has ended.")
+def day(value):
+    try:
+        parsed = date.fromisoformat(value)
+        if parsed.isoformat() == value:
+            return parsed
+    except (ValueError, TypeError):
+        return None
 
 
 def lint(path, warnings=None):
@@ -103,23 +73,33 @@ def lint(path, warnings=None):
     if fields is None:
         return ["no parseable frontmatter"]
     problems = []
+    warnings = [] if warnings is None else warnings
     status = fields.get("Status", "")
     if status not in STATUSES:
         problems.append(f"Status {status!r} is not a lifecycle value")
-    if not fields.get("Owner"):
-        problems.append("Owner is missing or empty")
-    if not fields.get("Summary"):
-        problems.append("Summary is missing or empty")
-    effort = fields.get("Effort", "")
-    if effort and effort not in EFFORTS:
-        problems.append(f"Effort {effort!r} is not S/M/L/XL")
-    intel = fields.get("Intelligence", "")
-    if intel and intel not in INTELLIGENCE:
-        problems.append(f"Intelligence {intel!r} is not High/Medium/Low")
+    for key in ("Owner", "Summary"):
+        if not fields.get(key):
+            problems.append(f"{key} is missing or empty")
+    for key, options in (("Effort", "S/M/L/XL"), ("Intelligence", "High/Medium/Low")):
+        if fields.get(key) and fields[key] not in options.split("/"):
+            problems.append(f"{key} {fields[key]!r} is not {options}")
     if status in ("Blocked on Human", "Waiting") and not fields.get("Blocked reason"):
         problems.append(f"{status} card has no Blocked reason")
     if status in ("Blocked on Human", "Human to do"):
-        check_agenda(fields, problems, warnings if warnings is not None else [])
+        missing = [key for key in ("Verified", "Verified against") if not fields.get(key)]
+        if missing:
+            warnings.append(f"Needs verification. Missing {' and '.join(missing)}.")
+        dates = {key: day(fields.get(key)) for key in DATES}
+        verified, deferred, due = dates["Verified"], dates["Deferred until"], dates["Do by"]
+        for key, parsed in dates.items():
+            if fields.get(key) and not parsed:
+                problems.append(f"{key} needs a date in YYYY-MM-DD format")
+        if verified and verified > date.today():
+            problems.append("Verified cannot be in the future")
+        if deferred and due and deferred > due:
+            warnings.append("Deferred past the due date. Check the deadline.")
+        if verified and deferred and verified < deferred <= date.today():
+            warnings.append("Recheck source now that the deferral has ended.")
     return problems
 
 
@@ -127,29 +107,21 @@ def attention(fields, today):
     if fields.get("Status") == "Done":
         return []
     flags = ["Watch issue"] if fields.get("Watch issue") else []
-    # A date can prompt a review. Only the log establishes 24h without progress.
     if fields.get("Status") == "In progress":
         last = fields.get("Last update") or fields.get("Claimed at", "")[:10]
         if last != today.isoformat():
             flags.append("Check progress")
-    deferred = None
-    for key in ("Deferred until", "Do by"):
-        raw = fields.get(key)
-        if not raw:
-            continue
-        try:
-            when = card_date(raw)
-        except ValueError:
+    verified, deferred, due = (day(fields.get(key)) for key in ("Verified", "Deferred until", "Do by"))
+    for key, parsed in (("Deferred until", deferred), ("Do by", due)):
+        if fields.get(key) and not parsed:
             flags.append("Check " + key)
-            continue
-        if key == "Deferred until":
-            deferred = when
-            if when <= today:
-                flags.append("Deferral ended")
-        elif deferred and deferred > today and deferred > when:
-            flags.append("Deferred past due date " + raw)
-        elif when <= today + timedelta(days=1):
-            flags.append("Due " + raw)
+    if deferred and deferred <= today:
+        if not (verified and deferred <= verified <= today and fields.get("Verified against")):
+            flags.append("Deferral ended")
+    if deferred and due and deferred > today and deferred > due:
+        flags.append(f"Deferred past due date {due}")
+    elif due and due <= today + timedelta(days=1):
+        flags.append(f"Due {due}")
     return flags
 
 
@@ -171,16 +143,15 @@ def changes(folder, since):
         if not re.fullmatch("[a-f0-9]{%d}" % len(head), since):
             raise ValueError("use the full saved commit or start again without a cursor")
         git("merge-base", "--is-ancestor", since, head)
-        paths = git("diff", "--no-renames", "--relative", "--name-status", "-z", since, head, "--", "*.md")
+        paths = git("diff", "--no-color", "--no-renames", "--relative", "--name-status", "-z", since, head, "--", "*.md")
         parts = os.fsdecode(paths).split("\0")
         edits = dict(zip(parts[1::2], parts[::2]))
     else:
         paths = git("ls-files", "-z", "--", "*.md")
         edits = dict.fromkeys(os.fsdecode(paths).split("\0")[:-1], "Initial")
     # Git selects candidates. No card bodies or private receipts enter the feed.
-    pattern = (r"""^["']?((Do by|Deferred until)["']?:[[:space:]]*[^[:space:]]"""
-               r"""|Watch issue["']?:|Status["']?:.*In progress)""")
-    timed = git("grep", "-I", "-z", "-l", "-E", pattern, "--", "*.md", allow_empty=True)
+    pattern = r"""^["']?((Do by|Deferred until|Watch issue)["']?:|Status["']?:.*In progress)"""
+    timed = git("grep", "--no-color", "--no-full-name", "-IzlE", pattern, "--", "*.md", allow_empty=True)
     items = []
     today = date.today()
     for name in sorted(set(edits).union(os.fsdecode(timed).split("\0")[:-1])):
@@ -216,8 +187,9 @@ def main():
         except (ValueError, OSError, subprocess.CalledProcessError) as exc:
             sys.exit(f"Cannot read changes ({exc}). Keep the old cursor and reconcile the board.")
         return 0
-    failed = 0
-    checked = 0
+    if not folder.is_dir():
+        sys.exit(f"No tasks folder at {folder}")
+    failed = checked = 0
     for card in sorted(folder.rglob("*.md")):
         if card.name in SKIP:
             continue

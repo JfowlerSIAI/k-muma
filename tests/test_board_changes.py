@@ -74,6 +74,20 @@ class BoardChangesTest(unittest.TestCase):
         self.read(other_history, fails=True)
         self.assertEqual(self.read()["cursor"], new)
 
+    def test_only_owners_and_active_flags_under_personal_git_settings(self):
+        self.git("config", "grep.fullName", "true")
+        self.git("config", "color.ui", "always")
+        self.card("A", owner="Human # private\n- Writer\ninternal-notes:\n- private\nx_1:\n- private",
+                  extra="Watch issue:\n- private")
+        previous = self.commit()
+        self.assertEqual(self.read(previous)["items"], [["A.md", "Human Writer", "Ready", "Watch issue"]])
+        self.card("A", extra="Watch issue: []")
+        self.card("B", "Human to do", f"Deferred until: 2000-01-01\nVerified: {date.today()}\nVerified against: File")
+        self.card("C", extra="Do by:\n  2000-01-01")
+        head = self.commit()
+        self.assertEqual(len(self.read(previous)["items"]), 3)
+        self.assertEqual(self.read(head)["items"], [["C.md", "Planner", "Ready", "Due 2000-01-01"]])
+
     def test_time_and_watch_exceptions_without_new_commits(self):
         today = date.today()
         self.card("A", extra=f"Do by: {today + timedelta(days=1)}")
