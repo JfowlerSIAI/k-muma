@@ -57,6 +57,27 @@ class RelayTest(unittest.TestCase):
         self.reject("changes", "--since", closed["cursor"] + 1)
         self.reject("changes", "--since", -1)
 
+    def test_upgrade_preserves_note_cursor_and_adds_same_id_watch(self):
+        self.call("request", "A", "private")
+        self.call("watch", "A", 0, "start", "--next", "2099-01-01T12:00Z", "--grace", 30)
+        db = sqlite3.connect(self.folder / "relay.sqlite3")
+        with db:
+            db.executescript("""
+                CREATE TABLE positions (seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE);
+                INSERT INTO positions VALUES (7, 'A');
+                CREATE TRIGGER updated AFTER UPDATE OF rev ON notes BEGIN
+                    INSERT OR REPLACE INTO positions(id) VALUES (NEW.id);
+                END;
+            """)
+        db.close()
+        self.reject("changes", "--since", 99)
+        read = self.call("changes", "--since", 7)
+        self.assertEqual(read["changes"], [])
+        self.assertEqual(read["watches"][0]["id"], "A")
+        self.assertEqual(self.call("changes", "--since", 6)["changes"][0]["id"], "A")
+        self.call("take", "A", 1, "worker")
+        self.assertEqual(self.call("changes", "--since", read["cursor"])["changes"][0]["rev"], 2)
+
     def test_quiet_check_missed_check_and_recovery(self):
         start = self.call("watch", "F1-v1", 0, "start", "--next", "2099-01-01T12:00Z", "--grace", 45)
         self.assertIsNone(start["last_success"])
@@ -78,8 +99,7 @@ class RelayTest(unittest.TestCase):
             self.assertEqual(result["changes"], [])
             self.assertEqual([w["issue"] for w in result["watches"]], [] if minutes == 5 else ["overdue"])
         with db:
-            db.execute("UPDATE watches SET last_success='2025-12-30 09:00:00'")
-        db.close()
+            db.execute("UPDATE watches SET last_success='2025-12-30 09:00:00', next_utc=datetime('now')")
         failed = self.call("watch", "F1-v1", 2, "failed")
         self.assertEqual(failed["last_success"], "2025-12-30 09:00:00")
         self.assertGreater(failed["last_report"], failed["last_success"])
@@ -87,6 +107,11 @@ class RelayTest(unittest.TestCase):
         self.reject("watch", "F1-v1", 2, "ok", "--next", "2099-02-01T12:00Z")
         self.assertEqual(self.call("watch", "F1-v1"), failed)
         after_failure = self.call(*after)["cursor"]
+        with db:
+            db.execute("UPDATE watches SET next_utc=datetime('now','-46 minutes')")
+        db.close()
+        late = self.call("changes", "--since", after_failure)["watches"][0]
+        self.assertEqual((late["state"], late["issue"]), ("failed", "overdue"))
         self.call("watch", "F1-v1", 3, "ok", "--next", "2099-01-01T18:00Z")
         recovered = self.call("changes", "--since", after_failure)
         self.assertEqual(recovered["watches"][0]["state"], "ok")
@@ -187,6 +212,7 @@ class RelayTest(unittest.TestCase):
         reopened = self.call(*resume)
         self.assertEqual(reopened["request"], "RESUME v2 Approved in chat. Check again.")
         self.assertEqual(self.call(*resume), reopened)
+        self.assertEqual(self.call("revise", "T17", 4, "--resume", resume[-1]), reopened)
         self.assertEqual(self.call("inbox", "peer"), [reopened])
         self.call("take", "T17", 5, "B")
         self.reject("reply", "T17", 2, "A", "obsolete")
@@ -208,6 +234,7 @@ class RelayTest(unittest.TestCase):
 
     def test_resume_needs_an_acknowledged_hold(self):
         self.call("request", "R", "original")
+        self.reject("revise", "R", 1, "RESUME update")
         self.reject("revise", "--resume", "R", 1, "update")
         self.call("hold", "R", 1)
         self.reject("revise", "--resume", "R", 2, "update")
@@ -217,6 +244,20 @@ class RelayTest(unittest.TestCase):
         self.reject("take", "R", 3, "B")
         self.assertEqual(self.call("show", "R"), paused)
         self.assertEqual(self.call("inbox", "peer"), [])
+
+    def test_declining_invalid_hold_preserves_executor(self):
+        self.call("request", "P", "brief")
+        self.call("hold", "P", 1)
+        self.assertEqual(self.call("decline", "P", 2, "A")["status"], "open")
+        self.call("take", "P", 3, "B")
+        self.call("hold", "P", 4)
+        self.reject("decline", "P", 5, "A")
+        note = self.call("decline", "P", 5, "B")
+        self.assertEqual((note["status"], note["run_id"]), ("claimed", "B"))
+        self.reject("take", "P", 6, "A")
+        self.call("hold", "P", 6)
+        self.call("ack", "P", 7, "B", "stopped")
+        self.reject("decline", "P", 8, "B")
 
     def test_hold_before_pickup(self):
         self.call("request", "P", "fictional")

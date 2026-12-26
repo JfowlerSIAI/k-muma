@@ -22,6 +22,7 @@ TRANSITIONS = {
     "reply": ("replied", {"claimed"}),
     "hold": ("pausing", {"open", "claimed"}),
     "ack": ("paused", {"pausing"}),
+    "decline": ("open", {"pausing"}),
     "revise": ("open", {"open", "paused", "replied"}),
     "close": ("closed", {"open", "paused", "replied"}),
 }
@@ -41,7 +42,7 @@ def arguments():
     watch.add_argument("id")
     watch.add_argument("rev", type=int, nargs="?", help="use 0 to start a new watch")
     watch.add_argument("state", nargs="?", choices=("start", "ok", "failed", "end"))
-    watch.add_argument("--next", dest="due", help="next expected check in UTC, e.g. 2027-01-05T12:00Z")
+    watch.add_argument("--next", dest="due", help="next expected check in UTC (YYYY-MM-DDTHH:MMZ)")
     watch.add_argument("--grace", type=int, help="acceptable lateness in minutes")
     actions.add_parser("audit", help="list all unfinished notes").add_argument(
         "--brief", action="store_true", help="list open note timestamps and active watches without message bodies"
@@ -55,6 +56,7 @@ def arguments():
         ("reply", "peer returns a result or blocker for a claimed request"),
         ("hold", "prime requests a pause and waits for acknowledgment"),
         ("ack", "peer confirms a stop and records any prior action"),
+        ("decline", "peer rejects an invalid hold, preserving any existing claim"),
         ("revise", "prime replaces the brief and opens it again, clearing any reply"),
         ("close", "prime retires the ID permanently"),
     ):
@@ -62,7 +64,7 @@ def arguments():
         cmd.add_argument("id")
         if action in TRANSITIONS:
             cmd.add_argument("rev", type=int, help="current revision from inbox or show")
-        if action in ("take", "reply", "ack"):
+        if action in ("take", "reply", "ack", "decline"):
             cmd.add_argument("run_id", metavar="RUN-ID")
         if action == "revise":
             cmd.add_argument("--resume", action="store_true", help="reopen a paused job after the person agrees")
@@ -73,6 +75,9 @@ def arguments():
         if hasattr(args, key) and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", getattr(args, key)):
             parser.error("use a short ID like T17 or travel-2026-12-25")
     if hasattr(args, "text"):
+        # REMAINDER keeps literal notes like --help. Also accept the flag after REV.
+        if args.action == "revise" and not args.resume and len(args.text) == 2 and args.text[0] == "--resume":
+            args.resume, args.text = True, args.text[1:]
         if len(args.text) != 1:
             parser.error("supply one quoted note or use - for stdin")
         args.text = sys.stdin.read() if args.text[0] == "-" else args.text[0]
@@ -128,12 +133,23 @@ def changes(db, since):
     # Backfill old databases once. Keep just one position per note or watch.
     # Wall times can tie. Pruning and on-time checks shouldn't wake a reader.
     db.execute("BEGIN IMMEDIATE")
-    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='positions'").fetchone():
+    columns = {row[1] for row in db.execute("PRAGMA table_info(positions)")}
+    if "kind" not in columns:
+        if columns and columns != {"seq", "id"}:
+            raise ValueError("unknown positions table, check the relay version")
         ensure_watches(db)
+        if columns:  # Early readers indexed notes only. Keep their saved cursors valid.
+            db.execute("DROP TRIGGER IF EXISTS added")
+            db.execute("DROP TRIGGER IF EXISTS updated")
+            db.execute("ALTER TABLE positions RENAME TO note_positions")
         db.execute("""CREATE TABLE positions (seq INTEGER PRIMARY KEY AUTOINCREMENT,
             kind TEXT, id TEXT, UNIQUE(kind, id))""")
         for table in ("notes", "watches"):
-            db.execute(f"INSERT INTO positions(kind, id) SELECT '{table}', id FROM {table} ORDER BY id")
+            if columns and table == "notes":
+                db.execute("INSERT INTO positions SELECT seq, 'notes', id FROM note_positions")
+                db.execute("DROP TABLE note_positions")
+            else:
+                db.execute(f"INSERT INTO positions(kind, id) SELECT '{table}', id FROM {table} ORDER BY id")
             for event in ("INSERT", "UPDATE OF rev"):
                 condition = ""
                 if table == "watches" and event != "INSERT":
@@ -150,9 +166,8 @@ def changes(db, since):
         WHERE kind = 'notes' AND seq > ? AND (? OR status != 'closed') ORDER BY seq""",
         (since or 0, since is not None))
     watches = db.execute("""SELECT watches.*,
-        CASE WHEN state = 'failed' THEN 'failed'
-             WHEN state != 'end' AND CURRENT_TIMESTAMP > datetime(next_utc, grace_minutes || ' minutes')
-             THEN 'overdue' END AS issue
+        CASE WHEN state != 'end' AND CURRENT_TIMESTAMP > datetime(next_utc, grace_minutes || ' minutes')
+             THEN 'overdue' WHEN state = 'failed' THEN 'failed' END AS issue
         FROM watches JOIN positions USING (id)
         WHERE kind = 'watches' AND (issue IS NOT NULL OR (seq > ? AND (? OR state != 'end')))
         ORDER BY next_utc, id""", (since or 0, since is not None))
@@ -209,14 +224,19 @@ def exchange(db, a):
     if a.action == "take":
         run = a.run_id
     elif a.action == "revise":
+        if not a.resume and a.text.startswith("RESUME "):
+            raise ValueError("cannot use the RESUME prefix without --resume")
         run, brief, reply = None, ("RESUME " if a.resume else "") + a.text, None
-    elif a.action in ("reply", "ack"):
+    elif a.action in ("reply", "ack", "decline"):
         if run is not None and run != a.run_id:
             raise ValueError("run ID does not match the claim")
-        run, reply = a.run_id, a.text
+        if a.action == "decline":
+            status = "claimed" if run else "open"
+        else:
+            run, reply = a.run_id, a.text
     previous = (note["status"], note["run_id"], note["request"], note["reply"])
     # A successful take must mean this invocation acquired the claim.
-    if a.action != "take" and 0 < a.rev == note["rev"] - 1 and (status, run, brief, reply) == previous:
+    if a.action not in ("take", "decline") and 0 < a.rev == note["rev"] - 1 and (status, run, brief, reply) == previous:
         return note  # Exact retry of the most recent change.
     if a.rev != note["rev"]:
         raise ValueError("stale revision, read the current note with show")
