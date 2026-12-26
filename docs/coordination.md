@@ -50,7 +50,7 @@ python3 scripts/board-lint.py template-vault/meta/tasks --changes
 
 The first read lists the cards. Once you've dealt with them, keep the returned `cursor`. Append that full commit to `--changes` next time. Each row gives the filename, current owner, status and anything needing attention. A removal gives only the filename and "Removed". Read the current card before acting. A rename appears as a removal and an addition.
 
-You also get open cards due today, tomorrow or overdue, ended deferrals, dates to check and open `Watch issue` flags, even without edits. Dates use the computer's local day. Respect active deferrals. Repeated flags don't warrant repeated alerts. Check active claims, holds and expected reports separately. Keep the full daily audit.
+Even on quiet reads you get approaching deadlines (through tomorrow), overdue work, ended deferrals and open `Watch issue` flags. The computer's local day sets the cutoff. A deferral past a deadline prompts the agent to verify the dates. Keep the person's agenda deferred. "Check progress" means the card has no update dated today. Read the log before applying the 24-hour rule. Check holds and expected reports separately. Keep the full daily audit and skip repeated alerts.
 
 If a read fails, keep your place. Resolve unsynced edits first. If history changed or you lost your place, start without a cursor and reconcile open commitments. This command reads the local checkout. It doesn't pull, write cards or mark anything handled.
 
@@ -68,7 +68,7 @@ F1 v1  Next 15:00 UTC  Grace 30m  Last source check 09:01  Report received 09:08
 
 If the 15:00 run can't reach the airline, record a failed check and keep 09:01 as the last success. If there's no report by 15:30, coverage is unknown. Neither case means the fare stayed the same. Follow the agreed response once per incident. Keep the original deadline until a fresh check succeeds. Report a continuing gap only when it matters.
 
-Use a quiet status line in the existing exchange if permitted. On a board, put a short `Watch issue` on the routine's card or registry when coverage breaks. Clear it after a fresh check confirms recovery. No new board commit or user notification for an uneventful check. If reporting isn't possible, keep the fallback with the watcher and tell the person which checks the prime can't verify. Allow for the next actual read. If Dot checks every three hours it may miss a 30-minute deadline. Keep time-sensitive coverage at the source.
+Use a quiet status line in the existing exchange if permitted. On a board, add a line like `Watch issue: F1 missed its 15:00 report` to the frontmatter of the card or registry when coverage breaks. Clear it after a fresh check confirms recovery. No new board commit or user notification for an uneventful check. If reporting isn't possible, keep the fallback with the watcher and tell the person which checks the prime can't verify. Allow for the next actual read. If Dot checks every three hours it may miss a 30-minute deadline. Keep time-sensitive coverage at the source.
 
 ## A handoff
 
@@ -115,15 +115,15 @@ Agree on one private path and have each schedule read its inbox. Use a unique ru
 For arbitrary text, pass `-` and send the body on standard input. This also works for a literal `-` or `--`. Keep message text out of shell commands. Check the exit code and JSON before recording success.
 
 - `offer` sends an observation to the prime. An exact repeat of `request` or `offer` succeeds only while the original note is still at revision 1. Once it changes, use `show`. Closed IDs stay retired.
-- `hold` blocks new pickup in this relay. Verify the request independently as above. The relay can't stop outside work. The claiming run uses `ack` after confirming the stop and recording prior actions. For an unclaimed request a peer may acknowledge with a new ID. Wait for acknowledgment before closing or revising. Save evidence of any prior action before replacing the brief.
+- `hold` blocks new pickup in this relay. Verify the request independently as above. The relay can't stop outside work. If the sender is uncertain, confirm the request in the acting app before pausing real work. The claiming run uses `ack` after confirming the stop and recording prior actions. For an unclaimed request a peer may acknowledge with a new ID. Wait for acknowledgment before closing or revising. Save evidence of any prior action before replacing the brief.
 - The relay rejects `revise` on a paused job. Once the person agrees to resume, use `revise --resume T17 4 "v2 Approved in chat. Check the train again."` with the current ID and revision. The new brief starts with `RESUME`. The executor still checks the person's approval in its own app before acting. The relay can't verify consent.
-- **Recovery.** Seeing a run ID in the inbox proves nothing about whether the worker stopped. Another run may use that ID to acknowledge only after confirming the original run has ended and checking the source for pending or completed actions. Record both findings in `ack`. If either is uncertain, leave the hold in place.
-- `audit` shows unresolved claims and holds. Claims never time out. A relay update cannot cancel an outside action.
+- **Recovery.** Only use a crashed run's ID after confirming it stopped and checking for prior or pending actions at the source. If the note is still `claimed`, use `reply` at the current revision with the verified outcome, including evidence of the stop. This avoids turning a crash into a user pause. If a hold intervened, use `ack` for a confirmed stop and respect the hold. If uncertain, leave the claim or hold in place. Never retry on silence.
+- `audit --brief` lists open IDs, revisions, states, update times and all active watches without message text. Compare with the registry during daily audits and after outages. Plain `audit` still returns the unfinished notes with their bodies. Claims never time out. A relay update cannot cancel an outside action.
 - `close` takes an item out of both inboxes. Keep needed evidence on the card. Run `prune` at the daily audit. It clears closed note contents after a week and keeps the IDs retired. This is logical removal.
 
 ### Short checks on the same computer
 
-Run `python3 scripts/relay.py "$pair" changes` for current open work. Each reader keeps its own cursor for this pair. If it returns 12, the next read is `python3 scripts/relay.py "$pair" changes --since 12`. You get each changed ID's latest revision and status, including holds and closures. Use `show` for details. Save the cursor after handling the list. Repeat the old read after an interruption. Start without `--since` if the database changes. Check pending work, holds and deadlines even on an empty read.
+Run `python3 scripts/relay.py "$pair" changes` for open work and active watches. Each reader keeps its own cursor for this pair. If it returns 12, the next read is `python3 scripts/relay.py "$pair" changes --since 12`. You get each changed ID's latest revision, status and time, including holds and closures. Use `show` for details and `audit --brief` for outstanding work, including old claims and pending pauses. Save the cursor after handling the list. Repeat the old read after an interruption. Start without `--since` if the database changes. Check pending work, holds and deadlines even on an empty read.
 
 For an ongoing watch, register the first expected check before relying on it. Use a fresh ID for each assignment version. Times below are illustrative. Replace them with future UTC times.
 
@@ -136,6 +136,6 @@ python3 scripts/relay.py "$pair" watch F1-v1 2 ok --next 2027-01-05T15:00Z
 
 Read `watch F1-v1` before checking the source. Use that revision to report the result immediately. A failed check preserves the previous success and deadline. Record `ok` only after a fresh source check. On conflict, read the current record and reconcile before proceeding. Never replay an old result against a newer revision.
 
-Each `changes` read flags failed checks and missing reports past the agreed grace period, even with an unchanged cursor. Apply the job's failure policy once per incident. Read the individual watch to confirm recovery or retirement. The relay neither wakes an app nor checks the source itself. After the watch has been stopped in the acting app, retire its record with `watch F1-v1 3 end` using the current revision.
+An incremental read shows watch state changes, including recovery (`ok`) and retirement (`end`). Repeated on-time successes stay quiet. Each read flags failed or overdue checks even when the cursor hasn't moved. Apply the failure policy once per incident. An unexpected retirement needs checking in the acting app. The relay can't wake the app or stop a real watch. After the watch has stopped there, retire its record with `watch F1-v1 3 end` using the current revision.
 
 Run `python3 -B -m unittest discover -s tests` for the local checks. The tests were run on Python 3.12.3 and 3.13.16.

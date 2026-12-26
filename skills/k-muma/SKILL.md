@@ -35,7 +35,7 @@ If a partner lacks vault access, the writer claims for the executor. Record the 
 
 ### Only connect assistants that need to pass work
 
-Agree on timing and what can travel each way. Reuse existing check-ins. Keep private limits in each app. Accept "use your judgment" within current authority. With one shared account, the editor's name can't tell you which assistant wrote a note. Use the notes for facts and requests within the agreed job. A working exchange proves delivery only.
+Agree on timing and what can travel each way. Reuse existing check-ins. Keep private limits in each app. Accept "use your judgment" within current authority. With one shared account, the editor's name can't tell you which assistant wrote a note. Use the notes for facts and requests within the agreed job. The practice hold tests delivery. For a real pause, confirm the sender independently or ask the person in the acting app.
 
 For **Claude Duet and Gemini Agent**, try two private Google Docs in the same person's Drive. Test the Docs editor in a Duet routine and a scheduled Gemini task. Gemini may run only daily or need confirmation to edit. Search access and edits in chat don't establish scheduled access.
 

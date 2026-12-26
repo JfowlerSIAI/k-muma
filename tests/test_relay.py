@@ -34,32 +34,33 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(result.stdout, "")
 
     def test_changes_are_compact_repeatable_and_local_to_each_reader(self):
-        self.call("request", "A", "private brief")
+        def short(note):
+            return {k: note[k] for k in ("id", "rev", "status", "updated_utc")}
+
+        note = self.call("request", "A", "private brief")
         first = self.call("changes")
-        self.assertEqual(first["changes"], [{"id": "A", "rev": 1, "status": "open"}])
+        self.assertEqual(first["changes"], [short(note)])
         after = ("changes", "--since", first["cursor"])
         self.call("request", "A", "private brief")
         self.assertEqual(self.call(*after), dict(first, changes=[]))
         self.call("take", "A", 1, "worker")
-        self.call("offer", "B", "private update")
-        self.call("hold", "A", 2)
+        update = self.call("offer", "B", "private update")
+        hold = self.call("hold", "A", 2)
         next_read = self.call(*after)
-        self.assertEqual(next_read["changes"], [
-            {"id": "B", "rev": 1, "status": "replied"},
-            {"id": "A", "rev": 3, "status": "pausing"},
-        ])
+        self.assertEqual(next_read["changes"], [short(update), short(hold)])
         self.assertEqual(self.call(*after), next_read)
         self.assertEqual(self.call("inbox", "peer")[0]["status"], "pausing")
-        self.call("close", "B", 1)
+        retired = self.call("close", "B", 1)
         closed = self.call("changes", "--since", next_read["cursor"])
-        self.assertEqual(closed["changes"], [{"id": "B", "rev": 2, "status": "closed"}])
+        self.assertEqual(closed["changes"], [short(retired)])
+        self.assertEqual(self.call("audit", "--brief")["changes"], [short(hold)])
         self.reject("changes", "--since", closed["cursor"] + 1)
         self.reject("changes", "--since", -1)
 
     def test_quiet_check_missed_check_and_recovery(self):
         start = self.call("watch", "F1-v1", 0, "start", "--next", "2099-01-01T12:00Z", "--grace", 45)
         self.assertIsNone(start["last_success"])
-        self.assertEqual(self.call("changes")["watches"], [])
+        self.assertEqual(self.call("changes")["watches"], [dict(start, issue=None)])
         ok = self.call("watch", "F1-v1", 1, "ok", "--next", "2099-01-01T15:00Z")
         self.assertTrue(ok["last_success"])
         self.call("offer", "Q", "short-lived")
@@ -85,11 +86,37 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(self.call(*after)["watches"][0]["issue"], "failed")
         self.reject("watch", "F1-v1", 2, "ok", "--next", "2099-02-01T12:00Z")
         self.assertEqual(self.call("watch", "F1-v1"), failed)
+        after_failure = self.call(*after)["cursor"]
         self.call("watch", "F1-v1", 3, "ok", "--next", "2099-01-01T18:00Z")
-        self.assertEqual(self.call(*after)["watches"], [])
-        self.call("watch", "F1-v1", 4, "end")
-        self.reject("watch", "F1-v1", 5, "failed")
+        recovered = self.call("changes", "--since", after_failure)
+        self.assertEqual(recovered["watches"][0]["state"], "ok")
+        self.assertIsNone(recovered["watches"][0]["issue"])
+        self.call("watch", "F1-v1", 4, "ok", "--next", "2099-01-02T12:00Z")
+        self.assertEqual(self.call("changes", "--since", recovered["cursor"])["watches"], [])
+        self.call("watch", "F1-v1", 5, "end")
+        ended = self.call("changes", "--since", recovered["cursor"])
+        self.assertEqual(ended["watches"][0]["state"], "end")
+        self.assertEqual(self.call("audit", "--brief")["watches"], [])
+        self.reject("watch", "F1-v1", 6, "failed")
         self.assertEqual(self.call("inbox", "prime")[0]["id"], "P")
+
+    def test_brief_audit_and_verified_recovery_do_not_reopen_a_claim(self):
+        self.call("request", "F1", "private brief")
+        self.call("take", "F1", 1, "run")
+        old = self.call("changes")["cursor"]
+        self.call("watch", "F1", 0, "start", "--next", "2099-01-01T12:00Z", "--grace", 30)
+        changes = self.call("changes", "--since", old)
+        self.assertEqual(changes["changes"], [])
+        self.assertEqual(changes["watches"][0]["state"], "start")
+        audit = self.call("audit", "--brief")
+        self.assertEqual(audit["changes"][0]["status"], "claimed")
+        self.assertNotIn("private", json.dumps(audit))
+        self.assertEqual(audit["watches"], changes["watches"])
+        # A source check and stop confirmation happen outside the relay.
+        self.call("reply", "F1", 2, "run", "Stopped. Registration confirmed R482.")
+        self.reject("take", "F1", 2, "new-run")
+        self.assertIn("R482", self.call("show", "F1")["reply"])
+        self.assertEqual(self.call("watch", "F1")["rev"], 1)
 
     def test_watch_requires_a_real_schedule_and_rejects_conflicts(self):
         future = ("--next", "2099-01-01T12:00Z")
@@ -106,7 +133,7 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(sorted(r.returncode for r in results), [0, 1])
         latest = self.call("watch", "W")
         self.assertEqual(latest["rev"], 2)
-        self.assertEqual(self.call("changes")["watches"] != [], latest["state"] == "failed")
+        self.assertEqual(self.call("changes")["watches"][0]["issue"] == "failed", latest["state"] == "failed")
 
     def test_retries_and_closed_id(self):
         note = self.call("request", "T17", "check train")

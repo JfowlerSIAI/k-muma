@@ -43,7 +43,9 @@ def arguments():
     watch.add_argument("state", nargs="?", choices=("start", "ok", "failed", "end"))
     watch.add_argument("--next", dest="due", help="next expected check in UTC, e.g. 2027-01-05T12:00Z")
     watch.add_argument("--grace", type=int, help="acceptable lateness in minutes")
-    actions.add_parser("audit", help="list all unfinished items, including claimed and held work")
+    actions.add_parser("audit", help="list all unfinished notes").add_argument(
+        "--brief", action="store_true", help="list open note timestamps and active watches without message bodies"
+    )
     actions.add_parser("prune", help="clear note bodies 7 days after closure, keeping retired IDs")
     for action, help_text in (
         ("show", "read the current note, even when held or closed"),
@@ -80,10 +82,14 @@ def arguments():
     return args
 
 
-def watch(db, a):
+def ensure_watches(db):
     db.execute("""CREATE TABLE IF NOT EXISTS watches (
         id TEXT PRIMARY KEY, rev INTEGER, state TEXT, next_utc TEXT, grace_minutes INTEGER,
         last_success TEXT, last_report TEXT)""")
+
+
+def watch(db, a):
+    ensure_watches(db)
     query = "SELECT * FROM watches WHERE id = ?"
     row = db.execute(query, (a.id,)).fetchone()
     if a.state is None:
@@ -119,34 +125,45 @@ def watch(db, a):
 
 
 def changes(db, since):
-    # Set up on first use, including notes from older relay versions. Keep one
-    # position per ID. Timestamps can tie and pruning does not change a revision.
+    # Backfill old databases once. Keep just one position per note or watch.
+    # Wall times can tie. Pruning and on-time checks shouldn't wake a reader.
     db.execute("BEGIN IMMEDIATE")
     if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='positions'").fetchone():
-        db.execute("CREATE TABLE positions (seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE)")
-        db.execute("INSERT INTO positions(id) SELECT id FROM notes ORDER BY id")
-        for name, event in (("added", "INSERT"), ("updated", "UPDATE OF rev")):
-            db.execute(f"""CREATE TRIGGER {name} AFTER {event} ON notes BEGIN
-                INSERT OR REPLACE INTO positions(id) VALUES (NEW.id);
-            END""")
+        ensure_watches(db)
+        db.execute("""CREATE TABLE positions (seq INTEGER PRIMARY KEY AUTOINCREMENT,
+            kind TEXT, id TEXT, UNIQUE(kind, id))""")
+        for table in ("notes", "watches"):
+            db.execute(f"INSERT INTO positions(kind, id) SELECT '{table}', id FROM {table} ORDER BY id")
+            for event in ("INSERT", "UPDATE OF rev"):
+                condition = ""
+                if table == "watches" and event != "INSERT":
+                    condition = """WHEN NEW.state != OLD.state OR
+                        CURRENT_TIMESTAMP > datetime(OLD.next_utc, OLD.grace_minutes || ' minutes')"""
+                db.execute(f"""CREATE TRIGGER {table}_{event.split()[0]} AFTER {event} ON {table}
+                    {condition} BEGIN
+                    INSERT OR REPLACE INTO positions(kind, id) VALUES ('{table}', NEW.id);
+                END""")
     cursor = db.execute("SELECT COALESCE(MAX(seq), 0) FROM positions").fetchone()[0]
     if since is not None and not 0 <= since <= cursor:
         raise ValueError("invalid cursor for this pair, read changes without --since")
-    rows = db.execute("""SELECT notes.id, rev, status FROM positions JOIN notes USING (id)
-        WHERE seq > ? AND (? OR status != 'closed') ORDER BY seq""", (since or 0, since is not None))
-    result = {"cursor": cursor, "changes": [dict(row) for row in rows]}
-    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='watches'").fetchone():
-        issues = db.execute("""SELECT * FROM watches WHERE state != 'end'
-            AND (state = 'failed' OR CURRENT_TIMESTAMP > datetime(next_utc, grace_minutes || ' minutes'))
-            ORDER BY next_utc, id""")
-        result["watches"] = [dict(row, issue="failed" if row["state"] == "failed" else "overdue")
-                             for row in issues]
-    return result
+    notes = db.execute("""SELECT notes.id, rev, status, updated_utc FROM positions JOIN notes USING (id)
+        WHERE kind = 'notes' AND seq > ? AND (? OR status != 'closed') ORDER BY seq""",
+        (since or 0, since is not None))
+    watches = db.execute("""SELECT watches.*,
+        CASE WHEN state = 'failed' THEN 'failed'
+             WHEN state != 'end' AND CURRENT_TIMESTAMP > datetime(next_utc, grace_minutes || ' minutes')
+             THEN 'overdue' END AS issue
+        FROM watches JOIN positions USING (id)
+        WHERE kind = 'watches' AND (issue IS NOT NULL OR (seq > ? AND (? OR state != 'end')))
+        ORDER BY next_utc, id""", (since or 0, since is not None))
+    return {"cursor": cursor, "changes": [dict(row) for row in notes], "watches": [dict(row) for row in watches]}
 
 
 def exchange(db, a):
     if a.action == "changes":
         return changes(db, a.since)
+    if a.action == "audit" and a.brief:
+        return changes(db, None)
     if a.action == "audit":
         return [dict(row) for row in db.execute("SELECT * FROM notes WHERE status != 'closed' ORDER BY updated_utc, id")]
     if a.action == "inbox":
