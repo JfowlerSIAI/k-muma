@@ -4,7 +4,7 @@ Owner:
 - Human
 Priority: P2 Soon
 Area: Travel
-Summary: The person wants to complete registration personally before early pricing ends.
+Summary: Registration needs the human's own account and payment details, so no agent can do this one.
 Do by: 2026-02-01
 Effort: S
 Intelligence: Low

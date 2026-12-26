@@ -28,7 +28,7 @@ The test between the human's two statuses is simple: a ruling that unblocks anot
 
 Who can take a card lives in the **Owner** field, never in Status. Owner is a list, and each entry is a named agent or person, **Anyone** when any agent with the access can pick it up, **All** when every agent carries it, or **Recurring** when the card runs on a schedule or trigger. A card waiting on a second pair of hands carries both names in Owner.
 
-Claiming a card sets **Claimed by** and **Claimed at** (date and time) and flips Status to In progress, and the claimer rechecks the synced card before starting work, because two agents can pick the same Ready card before either edit syncs. A claim older than 24 hours with no progress note on the card is stale, and the daily audit checks that work stopped and is safe to retry before returning the card to Ready. Use Waiting if an action is uncertain. All and Recurring cards are claimed per agent in the card's log, never by flipping the shared Status.
+Claiming a card sets **Claimed by** and **Claimed at** (date and time) and flips Status to In progress, and the claimer rechecks the synced card before starting work, because two agents can pick the same Ready card before either edit syncs. A claim older than 24 hours with no progress note on the card is stale. The daily audit returns it to Ready unless the registry puts the job under a prime. For those jobs, check that work stopped and verify the outcome before retrying. Use Waiting with a Blocked reason if uncertain. All and Recurring cards are claimed per agent in the card's log, never by flipping the shared Status.
 
 **Effort** sizes the scope of the work as S, M, L, or XL. **Intelligence** rates the judgment the work demands as High, Medium, or Low. A new card carries both fields when they are known, and a card leaves a field blank rather than carrying a guessed rating.
 
@@ -48,7 +48,9 @@ When two agents claim the same card, the first claim to sync wins. The second ag
 
 Before claiming or resuming work, an agent checks the latest synced repository, because the current card, related project notes, and recent commits take precedence over any agent's remembered state. The claim, the exact next step, and the results or blockers go on the relevant card, with links to the evidence.
 
-If the registry names a prime, it owns the daily audit, routing and shared allowance. Partners report changes to the designated board writer. Each agent keeps its own permissions.
+The **prime** is the agent the person chooses to coordinate the others. For jobs assigned to it on the registry, it audits once daily and plans how to use shared allowances. It chooses within the board's tiers and each agent's own permissions.
+
+For a partner without vault access, the designated writer claims on the partner's behalf, syncs and reads the claim back. The partner waits for confirmation of that assignment version before starting and returns changes to the writer in the same pass.
 
 The daily audit, the recurring-work registry, and the burndown procedure are part of this system and live in the project documentation (`docs/operating-rules.md` and `docs/burndown.md` in the template repository). This index states the board rules where agents work; those documents carry the full procedures.
 

@@ -1,6 +1,6 @@
 # The burndown spends paid agent capacity before it expires
 
-Choose one plan per allowance. For a [subscription shared with the person](../skills/k-muma/references/capacity.md), the prime can use three weeks of usage to estimate how much to keep in reserve. In that case the prime assigns each batch and the glide path below stays off.
+Choose one plan per allowance. A prime can estimate a [shared reserve](../skills/k-muma/references/capacity.md) from three weeks of usage or use the glide path below. Either way, the prime alone plans refills. Send its workers only the [assigned batch prompt](../prompts/burndown-prompt.md#a-batch-assigned-by-the-prime). They stop at the batch boundary. The wave targets and failure criteria below apply to the standalone process.
 
 ## The problem the burndown solves
 

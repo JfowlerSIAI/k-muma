@@ -5,7 +5,7 @@ Owner:
 - Recurring
 Priority: P1 Now
 Area: Operations
-Summary: List the board’s recurring routines, who runs each one and which can run during a burndown.
+Summary: List the board's recurring routines, who runs each one and which can run during a burndown.
 Effort: S
 Intelligence: Low
 Last update: 2026-01-05

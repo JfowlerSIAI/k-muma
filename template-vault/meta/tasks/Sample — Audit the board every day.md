@@ -18,11 +18,11 @@ Last update: 2026-01-05
 - Review **Needs verification** in AGENDA and run the board linter. Check flagged dates and sources before asking the human to act.
 - Status matches reality.
 - Owner, Priority, Summary, Effort, and Intelligence match the work.
-- For claims with no progress in 24 hours, check what happened and whether the worker stopped. Return work to Ready only when safe to retry.
+- Claims older than 24 hours with no progress note return to Ready. For jobs coordinated by the prime, first confirm the worker stopped and check the source. If the result is uncertain, use Waiting with a Blocked reason.
 - Blocked reason names a real blocker and a real holder.
 - Links, commits, and live pages the card cites still check out.
 - Decisions the human made in chat are swept into their cards the same day.
 
 ## Log
 
-The prime adds one dated line per day if designated. Otherwise each agent does. The log is the completion record; the shared Status never flips for one agent's audit.
+The prime logs one daily audit for the work it coordinates. Otherwise each agent logs its own. The log is the completion record; the shared Status never flips for one agent's audit.

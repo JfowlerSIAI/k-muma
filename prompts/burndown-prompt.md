@@ -1,12 +1,22 @@
 # A burndown prompt that pulls from the kanban and names no projects
 
+Choose one prompt. Send only the section that applies.
+
+## A batch assigned by the prime
+
+Use this for every batch the coordinating agent reserves, however it sizes that batch.
+
+> Work only on [CARDS AND VERSIONS] within [ALLOWANCE AND WINDOW]. Stop by [TIME AND ZONE]. Keep the board's tiers, permissions and workflow triggers. Check each claim on the shared branch. If you lack access, wait for the writer's confirmation for that card and version. Report changes, blockers and evidence to the writer as you go.
+>
+> Stop when the batch is complete, blocked or at its limit. Stop sooner if a reserve is needed, a hold arrives, or charges could start. Return the results and unused allowance to the prime. Only the prime may assign a refill. Finishing below the glide target is fine.
+
+## A standalone wave
+
 Fill in the bracketed numbers from the pace guard's latest reading, then hand the prompt to any agent. The prompt is deliberately generic: the board decides what the work is.
 
 ---
 
 You are running a burndown wave against a shared kanban board.
-
-If the registry names a prime, take only its reserved batch. Check each worker’s permissions and remaining allowance. Skip any workflow still waiting for its trigger. If the prime uses a shared reserve, stop at the end of that batch or when the reserve is needed. Skip the glide target, refills and failure rule in that case.
 
 **The numbers.** Current usage is [USED]% of the [WINDOW] window. The glide toward a [TARGET]% landing at reset ([RESET TIME]) is [GLIDE]%, and today's working target is [WORKING TARGET]%. This wave exists to close a gap of about [GAP] points. A wave that moves the meter a fraction of the gap is a failed wave; size your batches accordingly.
 

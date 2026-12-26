@@ -1,10 +1,10 @@
 # Using a prime with your board
 
-Give [the setup link](../skills/k-muma/SKILL.md) to the assistant you want to coordinate the others. Tell it if you already use a board. You can use the board as you do now or have the prime keep it up to date.
+Your prime is the assistant you choose to coordinate the others. Give it [the setup link](../skills/k-muma/SKILL.md) and mention your board. You decide which jobs, if any, it coordinates.
 
 ## Keeping the instructions
 
-If your assistant can save the arrangement in its own instructions or routine, that’s enough. You can also install the [skill folder](../skills/k-muma) to keep the setup and reference files together.
+If your assistant can save the arrangement in its own instructions or routine, that's enough. You can also install the [skill folder](../skills/k-muma) to keep the setup and reference files together.
 
 <details>
 <summary>Make an upload for Claude or Gemini</summary>
@@ -20,27 +20,30 @@ git archive --format=zip -o k-muma-gemini.zip HEAD:skills/k-muma
 
 ## When the prime runs the board
 
-The prime owns the daily audit, the human agenda and the plan for spare capacity. Put that choice and the prime’s name on the existing recurring work registry. Use one audit and one spending plan per allowance. For a shared reserve, retire the old pace guard for that allowance. Confirm the new audit schedule, replace All with the prime’s name on the audit card and retire duplicate audits. Leave independent work alone.
+List the prime, its jobs and one spending plan per allowance on the existing registry. It handles the daily audit and human agenda for that work. Confirm replacement schedules before retiring duplicates or switching off an old pace guard. Replace All on the audit card only if the prime covers the whole board. Leave independent work alone.
 
-One agent with vault access records each coordinated outcome. It can be the prime or a designated board writer. Record only work that belongs on this board. Keep personal instructions, tests and messages out of the cards. If the assistants can't access your vault, keep their work separate until an authorized writer can reconcile it.
+One agent with vault access records each coordinated outcome. It can be the prime or a designated board writer. Record only work that belongs on this board. Keep personal instructions, tests and messages out of the cards. If no writer is available, keep board assignments with their current owners. Hold new handoffs.
+
+**Before a partner starts**, the writer records the executor in Claimed by, adds Claimed at, sets In progress, then syncs and reads back the accepted claim. For All or Recurring work, use the dated log entry instead. Send the partner the agreed task ID and version only after verifying the claim or entry. The partner waits for that confirmation and sends changes and evidence straight back to the writer. If the writer goes offline, keep results until it can reconcile them.
+
+For a coordinated claim with no progress in 24 hours, confirm the executor stopped and check the source. Record completed actions. Return unfinished work to Ready only if safe to retry. Otherwise use Waiting with a Blocked reason. The usual stale-claim rule still applies to the rest of the board.
 
 | What happened | What the writer does |
 |---|---|
 | A job came in | Find the existing card by source and outcome. Set Owner, Priority and the next step. Size Effort and Intelligence separately. Keep the person's own Area names. |
-| A partner took it | Confirm the current claim on the shared branch. Record the executor and claim time. A reviewer can advise without a second claim. |
 | The terms changed | Preserve the old decision. Bring back only a material difference outside the agreed bounds. |
 | The person needs to decide | Verify against the source. Use Blocked on Human with the question, a recommendation and the link at the top. Keep the working owner. |
 | The person wants to do it or only they can | Use Human to do and link the next step. An assistant can prepare it first. |
 | A decision or result came back | Verify what happened, update the card and clear the settled question in the same pass. Leave only the evidence and next step people can use. |
 
-The prime chooses among eligible workers using the [routing guide](../skills/k-muma/references/routing.md). A routine or an Owner field can't grant permission. Apply the [shared subscription plan](../skills/k-muma/references/capacity.md) in place of the fixed glide path unless the person asks for that target. Keep fixed-time jobs and work that requires a personal trigger out of automatic batches.
+Keep the board's Intelligence and Owner rules. The prime can use the [routing guide](../skills/k-muma/references/routing.md) to choose among eligible workers. A routine or an Owner field can't grant permission. Apply the [shared subscription plan](../skills/k-muma/references/capacity.md) in place of the fixed glide path unless the person asks for that target. For either plan send only the [assigned batch prompt](../prompts/burndown-prompt.md#a-batch-assigned-by-the-prime). Keep fixed-time jobs and work that requires a personal trigger out of automatic batches.
 
 ## A handoff
 
 The prime keeps the link between the card and the exchange privately. In the two outgoing notes, a request and reply can be this short.
 
 ```text
-T17 v1   Duet asks Gemini   Check the last train. No booking. Due 15:30 ET.
+T17 v1   Duet to Gemini     Claim confirmed. Check the last train. No booking. Due 15:30 ET.
 T17 v1   Gemini to Duet     Missed by 20 min. Coach at 22:40. Operator link. No alert sent.
 ```
 
