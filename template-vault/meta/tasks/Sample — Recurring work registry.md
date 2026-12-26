@@ -22,19 +22,19 @@ Each agent lists its routines, its subscription reset day, and which kind each r
 
 ## Coordination (optional)
 
-For each job, one assistant can handle everything. When duties differ, name them here. The outcome owner follows up until the job is settled. The executor does the work. The usual alert owner batches updates. An urgent exception goes straight from the source. Whoever sends a notice records when it went out.
+One assistant can cover all four roles. If duties differ, name them here. Whoever sends an alert records when it went out.
 
 | Job | Outcome | Executor | Usual alert | Urgent exception |
 |---|---|---|---|---|
 | F1 v1, check fares | Planner | Researcher | Planner | Researcher alerts directly if an agreed fare expires before the brief. |
 
-For each watch, record the schedule, time zone, acceptable delay and response to a missed or failed check. Keep the current check times with the routine. A quiet success needs no board edit.
+Name where the auditor can check the latest result. Record every check there with the time, outcome, last successful source check and next expected check. The auditor tracks when the report arrived. Link the record once. If nobody else can read it, mark coverage unverified and keep the fallback with the watcher.
 
-| Watch | Expected | Grace | If the check fails or no report arrives |
-|---|---|---|---|
-| F1 v1 | Daily at 09:00 and 15:00 UTC | 30 min | Researcher retries once. Planner flags a continuing gap once. Keep airline alerts on. |
+| Watch | Expected | Grace | Record | If late or failed |
+|---|---|---|---|---|
+| F1 v1 | 09:00 and 15:00 UTC | 30 min | Researcher's outgoing note, F1 | Researcher retries once. Planner flags a continuing gap once. Keep airline alerts on. |
 
-If a prime coordinates work, name it, the board writer, the jobs and one plan for each allowance it manages. Standalone waves skip those. Record the daily audit time, any backup's list and any reserved fallback batch with its worker, limit and expiry. Keep private permissions in each app.
+List the prime, coordinated jobs, writer, existing plan per allowance and reset. Record the audit deadline, backup, how to notify the person and any fallback batch with its worker, limit and expiry. The backup reports a missed audit once per outage. Keep private permissions in each app.
 
 ## Registered routines (sample)
 

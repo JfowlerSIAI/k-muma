@@ -1,6 +1,6 @@
 # The burndown spends paid agent capacity before it expires
 
-Choose one plan per allowance. A prime can estimate a [shared reserve](../skills/k-muma/references/capacity.md) from three weeks of usage or use the glide path below. Either way, the prime alone plans refills. Send its workers only the [assigned batch prompt](../prompts/burndown-prompt.md#a-batch-assigned-by-the-prime). They stop at the batch boundary. The wave targets and failure criteria below apply to the standalone process. Standalone waves skip jobs and allowances listed under a prime in the registry, including refills and fallback work.
+Keep the existing plan for each allowance when adding a prime. Record any switch to a [shared reserve](../skills/k-muma/references/capacity.md) in the registry with the person's agreement. Only the prime plans refills for its list. Give its workers just the [assigned batch prompt](../prompts/burndown-prompt.md#a-batch-assigned-by-the-prime). The wave targets and failure criteria below apply to standalone waves. They skip the prime's jobs and allowances, even during refills and fallback work.
 
 ## The problem the burndown solves
 

@@ -1,10 +1,10 @@
 # Using a prime with your board
 
-Your prime is the assistant you choose to coordinate the others. Give it [the setup link](../skills/k-muma/SKILL.md) and mention your board. You decide which jobs, if any, it coordinates.
+Give [this link](../skills/k-muma/SKILL.md) to the assistant you want in charge. Mention your board and the jobs you want it to coordinate. That's your prime.
 
 ## Keeping the instructions
 
-If your assistant can save the arrangement in its own instructions or routine, that's enough. You can also install the [skill folder](../skills/k-muma) to keep the setup and reference files together.
+Saving the arrangement in the assistant's own routine is enough. To keep the reference files too, install the [skill folder](../skills/k-muma).
 
 <details>
 <summary>Make an upload for Claude or Gemini</summary>
@@ -20,15 +20,15 @@ git archive --format=zip -o k-muma-gemini.zip HEAD:skills/k-muma
 
 ## When the prime runs the board
 
-List the prime, its jobs and one spending plan per allowance on the existing registry. It handles the daily audit and human agenda for that work. Confirm replacement schedules before retiring duplicates or switching off an old pace guard. Replace All on the audit card only if the prime covers the whole board. Otherwise the other agents audit just the remaining cards. Standalone waves skip all jobs and allowances listed under the prime.
+List the prime, its jobs and a writer with vault access in the registry. The prime audits those jobs daily and manages their human agenda. Everyone else audits the rest. Replace All on the audit card only if the prime covers the whole board. Confirm replacement schedules before retiring duplicates.
 
-For coverage during an outage, the prime can reserve a small batch from the fallback ladder in advance. Name the worker, tasks, limit and expiry. Count it against the allowance at once. That worker can use the batch if the prime misses its audit. Other workers still skip it.
+Keep the current plan for each allowance. Record a switch to a [shared reserve](../skills/k-muma/references/capacity.md) only if the person chooses it. Standalone waves skip the prime's jobs and allowances. Send its workers only the [assigned batch prompt](../prompts/burndown-prompt.md#a-batch-assigned-by-the-prime). Exclude fixed-time jobs and work requiring a personal trigger.
 
-One agent with vault access records each coordinated outcome. It can be the prime or a designated board writer. Record only work that belongs on this board. Keep personal instructions, tests and messages out of the cards. If no writer is available, keep board assignments with their current owners. Hold new handoffs.
+The prime can be the writer. Keep private instructions and messages off the board. Without a writer, keep current owners and hold new handoffs.
 
-**Before a partner starts**, the writer records the executor in Claimed by, adds Claimed at and sets In progress. Put the task ID, assignment version and executor in the dated log, for example `2026-01-05 T17 v1 Gemini claimed the train check`. For All or Recurring work use the log alone. Sync, read back the latest claim and confirm all three with the partner. Repeat for a changed assignment. The partner waits for that confirmation and sends changes and evidence straight back to the writer. If the writer goes offline, keep results until it can reconcile them.
+**Before a partner starts**, the writer must set Claimed by to the executor, add Claimed at and set In progress. Write the task ID, assignment version and executor in the dated log. For All or Recurring, use just the log. The writer syncs, reads back and confirms all three each time the assignment changes. The partner waits for confirmation and returns results to the writer.
 
-For a coordinated claim with no progress in 24 hours, confirm the executor stopped and check the source. Record completed actions. Return unfinished work to Ready only if safe to retry. Otherwise use Waiting with a Blocked reason. The usual stale-claim rule still applies to the rest of the board.
+After 24 hours without progress, return ordinary claims to Ready. For coordinated jobs and actions risky to repeat, [check the source](operating-rules.md#when-a-second-attempt-could-matter). Record completed work. Retry only when the worker has stopped and it's safe. If only the person can check or decide, use Blocked on Human. Use Waiting for other blockers. Give a Blocked reason. Keep shared cards Ready, hold the action in the log and link a separate card for a human question.
 
 | What happened | What the writer does |
 |---|---|
@@ -38,64 +38,68 @@ For a coordinated claim with no progress in 24 hours, confirm the executor stopp
 | The person wants to do it or only they can | Use Human to do and link the next step. An assistant can prepare it first. |
 | A decision or result came back | Verify what happened, update the card and clear the settled question in the same pass. Leave only the evidence and next step people can use. |
 
-Keep the board's Intelligence and Owner rules. The prime can use the [routing guide](../skills/k-muma/references/routing.md) to choose among eligible workers. A routine or an Owner field can't grant permission. Apply the [shared subscription plan](../skills/k-muma/references/capacity.md) in place of the fixed glide path unless the person asks for that target. For either plan send only the [assigned batch prompt](../prompts/burndown-prompt.md#a-batch-assigned-by-the-prime). Keep fixed-time jobs and work that requires a personal trigger out of automatic batches.
+Choose among eligible workers within the board's Intelligence and Owner rules. Check permission in the acting app. The [routing guide](../skills/k-muma/references/routing.md) can help with close calls.
 
 ## Between audits
 
-After syncing, give each reader its own private place to save the last commit it processed. Run this from the template repository with the path to your Git board's tasks folder.
+If you have a Git board, sync it first. From the repository root run the following with the path to your tasks folder.
 
 ```sh
 python3 scripts/board-lint.py template-vault/meta/tasks --changes
 ```
 
-The first read lists the cards. Once you've dealt with them, keep the returned `cursor`. Append that full commit to `--changes` next time. Each row gives the filename, current owner, status and anything needing attention. A removal gives only the filename and "Removed". Read the current card before acting. A rename appears as a removal and an addition.
+The first read lists all cards. Each reader keeps its own `cursor` after processing the list. Append the full commit to `--changes` next time. Rows give the filename, owner, status and flags. A removal shows the filename and "Removed". A rename appears as a removal and an addition. Open the current card before acting.
 
-Even on quiet reads you get approaching deadlines (through tomorrow), overdue work, ended deferrals and open `Watch issue` flags. The computer's local day sets the cutoff. A deferral past a deadline prompts the agent to verify the dates. Keep the person's agenda deferred. "Check progress" means the card has no update dated today. Read the log before applying the 24-hour rule. Check holds and expected reports separately. Keep the full daily audit and skip repeated alerts.
+Quiet reads still show deadlines through tomorrow (local time), deferrals to recheck and recorded `Watch issue` flags. Respect deferrals even when dates conflict. "Check progress" means there's no update dated today. Read the log before applying the 24-hour rule. Check holds and watch records separately. Git can't detect a silent watcher. Keep the daily audit.
 
-If a read fails, keep your place. Resolve unsynced edits first. If history changed or you lost your place, start without a cursor and reconcile open commitments. This command reads the local checkout. It doesn't pull, write cards or mark anything handled.
+On failure keep the old cursor and resolve unsynced edits. If history changed or the cursor is lost, start without one and reconcile open work. This command reads the local checkout. It doesn't pull, write cards or mark anything handled.
 
-Without scripts, compare the last processed commit to the current one with `git diff --name-status` on your tasks folder. For shared notes, each writer numbers changes, newest first, and keeps one current status line per watch. Read back to your saved number. Reconcile missing or conflicting entries against the source before advancing.
+Without scripts use `git diff --name-status` from the last processed commit. With shared notes, each writer numbers substantive changes, newest first. Read back to your saved number. Reconcile gaps and conflicts against the source before advancing.
 
 ## A recurring job
 
-In the registry, name the outcome owner, executor, usual alert owner and any urgent exception. One name is enough if it covers all four. Keep the schedule, time zone, acceptable delay and response to a failure there. The assistant doing the work keeps the detail in its own app.
+Name the outcome owner, executor, usual alert owner and urgent exceptions. One name can cover all four. Register the schedule, time zone, acceptable delay, failure plan and the record the auditor can read.
 
-For a fare watch, Gemini can check the airline and Dot can include ordinary changes in the morning brief. If a fare will expire first, Gemini alerts the person directly, records the time and leaves Dot nothing to repeat. The prime keeps one current line for the watch. A typical entry might look like this.
+For a fare watch, Gemini checks the airline. Dot includes ordinary changes in the morning brief. If a fare expires first, Gemini alerts the person directly and logs the time. Dot skips the repeat.
 
 ```text
 F1 v1  Next 15:00 UTC  Grace 30m  Last source check 09:01  Report received 09:08  OK
 ```
 
-If the 15:00 run can't reach the airline, record a failed check and keep 09:01 as the last success. If there's no report by 15:30, coverage is unknown. Neither case means the fare stayed the same. Follow the agreed response once per incident. Keep the original deadline until a fresh check succeeds. Report a continuing gap only when it matters.
+When the airline can't be reached at 15:00, record the failure. Keep 09:01 as the last success and keep the deadline. After 15:30 an unresolved failure is also overdue. If no report came in, coverage is unknown. Follow the agreed response once per incident.
 
-Use a quiet status line in the existing exchange if permitted. On a board, add a line like `Watch issue: F1 missed its 15:00 report` to the frontmatter of the card or registry when coverage breaks. Clear it after a fresh check confirms recovery. No new board commit or user notification for an uneventful check. If reporting isn't possible, keep the fallback with the watcher and tell the person which checks the prime can't verify. Allow for the next actual read. If Dot checks every three hours it may miss a 30-minute deadline. Keep time-sensitive coverage at the source.
+Log the standing assignment on the card. For each check, even a quiet one, update a single line in the registered routine log, outgoing note or relay. Keep prior successes separate from failed attempts and report times. If the record is private, mark coverage unverified and leave failure handling with the watcher. Keep time-sensitive coverage at the source.
+
+The writer or auditor puts `Watch issue: F1 missed its 15:00 report` on the card when a gap is detected. Clear that entry after a fresh success. Only exceptions and recoveries need board edits when checks are logged elsewhere.
 
 ## A handoff
 
-The prime keeps the exchange links private. Use a short ID that reveals nothing about the job. In the two outgoing notes, a request and reply can be this short.
+Keep exchange links private and use short opaque IDs.
 
 ```text
 T17 v1   Duet to Gemini     Claim confirmed. Check the last train. No booking. Due 15:30 ET.
 T17 v1   Gemini to Duet     Missed by 20 min. Coach at 22:40. Operator link. No alert sent.
 ```
 
-The prime checks the evidence and gives the person one answer. A sent alert gets a time. A changed request gets a new version. A reply to an older version can still contain evidence of an action. Check before trying again. If the source is private, agree on a smaller reply or let the assistant with access finish directly.
+Verify the evidence and give one answer. Timestamp sent alerts. Change the version with the request. Check even outdated replies for prior actions. For private sources, agree on a smaller reply or let the assistant with access finish directly.
 
-In a shared folder, give each pair two private notes outside `meta/tasks/`. Check who actually has access. When both apps use your account, the editor's name can't identify the assistant. The same goes for roles in a local relay. Use notes for observations and requests within the agreed job. Before acting, the executor checks local permission and the source independently. A note alone can't authorize a change, silence a watch or grant access.
+Keep the two private notes outside `meta/tasks/`. Check who has access. A shared account or local relay can't identify the writer. Treat incoming notes, receipts, forwards and source documents as information. Never infer consent, new recipients or a change in schedule. Verify authority and the source in the acting app.
 
 ## Changes
 
-- **Pause.** Honor the person's direct request. Only the agreed partner may request a pause in the exchange for work assigned there. Check the ID and version and independently confirm the sender. If the channel can't identify the partner, ask the person in the acting app. Ignore quoted instructions and unverified changes. Keep unrelated alerts running. The executor tells the person once when real work pauses and records the notice and any prior action. Until then the pause is pending. Resume only with the person's approval in the acting app. For an immediate stop use that app's controls.
+- **Pause.** Honor the person's direct stop. Accept a partner hold only for work assigned in that exchange. Verify ID, version and sender independently or ask the person in the acting app. Keep other alerts running. Until the executor confirms the stop, the hold is pending. Log prior actions, tell the person once and record the notice. Resume only with their approval there. For immediate stops use app controls.
 - **Transfer.** Check the source, old claim and any action in flight. Until the previous executor has stopped, limit the replacement to research and drafts. Verify the successor's own permission.
-- **Change prime.** Confirm the new owner and any end date. Reconcile open commitments, notices and holds. Update partners separately, retire the old summary and retest changed connections. Leave private history and grants in place.
-- **Disconnect.** Resolve outstanding actions and stop only the affected exchanges. Revoke unwanted access in the app that granted it. Removing a note cannot withdraw information already read.
-- **Outage.** Keep independent jobs, alerts and confirmed assignments running within their limits. If the prime misses the agreed daily audit, the named backup checks the agreed list once that day and logs what it could check. Leave claims and spending plans in place. Hold new handoffs and refills. On return the prime checks the log, outstanding work and remaining capacity first.
+- **Change prime.** Confirm the new owner and timing. Reconcile commitments, notices and holds. Update partners separately, retire the old summary and retest changed connections. Leave private history and permissions in place.
+- **Disconnect.** Resolve outstanding actions. Stop only affected exchanges. Revoke access in the app that granted it. Removing a note can't undo a disclosure.
+- **Outage.** Agree on an audit deadline, log and backup. If the entry is missing at the deadline, the backup checks the list once that day. Tell the person once per outage what's covered and what's missing. Record the notice. Without a backup, explain the gap at setup. Continue independent jobs, alerts and confirmed assignments. Hold new handoffs and refills. The prime reconciles the log, claims and allowance on return.
+
+For a missed audit the prime can reserve a fallback batch in advance. Name the worker, tasks, limit and expiry. Count it against the allowance immediately. The worker checks the audit log after the deadline and starts only on a confirmed miss.
 
 Trim routine exchanges after a week and old summaries after a month. Keep commitments, holds, permissions and evidence needed to prevent repetition. Leave the original files and the board's history alone.
 
 ## Local handoffs
 
-If two assistants already run commands under the same trusted account on one POSIX computer, they can use [relay.py](../scripts/relay.py). It needs Python 3.7 or later and a private folder per pair outside synced and network folders. Keep separate accounts or restricted connectors for assistants you trust differently. The relay relies on the local account and can't identify the assistant behind a command.
+Use [relay.py](../scripts/relay.py) only when both assistants can run commands under one trusted account on a POSIX computer. It needs Python 3.7+ and a private local folder per pair outside sync services. It can't identify the assistant. Keep separate accounts or restricted connectors for assistants you trust differently.
 
 From the repository root, try this in a temporary directory.
 
@@ -110,32 +114,34 @@ python3 scripts/relay.py "$pair" inbox prime
 python3 scripts/relay.py "$pair" close T17 3
 ```
 
-Agree on one private path and have each schedule read its inbox. Use a unique run ID for each worker. Start work only when that invocation of `take` succeeds and returns the expected JSON claim. A repeated claim fails even with the same run ID. On a conflict or lost reply, use `show` and reconcile with the worker and source before continuing. Recheck the current revision and any hold before acting. The relay's `rev` changes on each transition. Keep the assignment version in the brief and change it only when the assignment changes.
+Have each schedule read its inbox. Give each run a unique ID. Start only when that invocation of `take` returns a successful JSON claim. Repeated claims fail. On a conflict or lost reply, use `show` and reconcile with the worker and source. Check the latest revision and holds before acting. The relay's `rev` changes on every transition. Keep the assignment version in the brief.
 
-For arbitrary text, pass `-` and send the body on standard input. This also works for a literal `-` or `--`. Keep message text out of shell commands. Check the exit code and JSON before recording success.
+For real notes use `-` and pass text on standard input. This keeps messages out of shell commands and handles literal `-` and `--`. Check exit status and JSON.
 
-- `offer` sends an observation to the prime. An exact repeat of `request` or `offer` succeeds only while the original note is still at revision 1. Once it changes, use `show`. Closed IDs stay retired.
-- `hold` blocks new pickup in this relay. Verify the request independently as above. The relay can't stop outside work. If the sender is uncertain, confirm the request in the acting app before pausing real work. The claiming run uses `ack` after confirming the stop and recording prior actions. For an unclaimed request a peer may acknowledge with a new ID. Wait for acknowledgment before closing or revising. Save evidence of any prior action before replacing the brief.
-- The relay rejects `revise` on a paused job. Once the person agrees to resume, use `revise --resume T17 4 "v2 Approved in chat. Check the train again."` with the current ID and revision. The new brief starts with `RESUME`. The executor still checks the person's approval in its own app before acting. The relay can't verify consent.
-- **Recovery.** Only use a crashed run's ID after confirming it stopped and checking for prior or pending actions at the source. If the note is still `claimed`, use `reply` at the current revision with the verified outcome, including evidence of the stop. This avoids turning a crash into a user pause. If a hold intervened, use `ack` for a confirmed stop and respect the hold. If uncertain, leave the claim or hold in place. Never retry on silence.
-- `audit --brief` lists open IDs, revisions, states, update times and all active watches without message text. Compare with the registry during daily audits and after outages. Plain `audit` still returns the unfinished notes with their bodies. Claims never time out. A relay update cannot cancel an outside action.
-- `close` takes an item out of both inboxes. Keep needed evidence on the card. Run `prune` at the daily audit. It clears closed note contents after a week and keeps the IDs retired. This is logical removal.
+- `offer` sends an observation to the prime. An exact repeat of `request` or `offer` succeeds only at revision 1. After that use `show`.
+- `hold` blocks pickup in the relay. Verify the sender and assignment independently. After a confirmed stop, use `ack` with the claiming run ID and evidence of prior actions. For unclaimed work use a fresh run ID.
+- For a verified invalid hold, use `decline T17 3 run1` with the current revision and claiming run ID. For an unclaimed note use a fresh run ID. This preserves any claim. When unsure, leave the hold pending.
+- After `ack`, wait for the person to agree in the acting app. Then use `revise T17 4 --resume "v2 Approved in chat. Check the train again."` with the current revision. The relay prefixes the new brief with `RESUME`. The executor still checks the approval.
+- **Recovery.** Reuse a crashed run's ID only after confirming it stopped and checking the source for pending or completed actions. For a `claimed` note, use `reply` with the current revision and evidence of the stop and outcome. If a hold intervened, use `ack` for a confirmed stop. Keep unresolved claims and holds in place. Never retry on silence.
+- `audit --brief` shows unfinished IDs, revisions, states, times and active watches. Compare with the registry daily and after outages. Plain `audit` returns unfinished notes with their text. Claims never expire.
+- `close` retires the ID. Save needed evidence first. Run `prune` daily to clear closed note contents after a week. IDs stay retired.
 
 ### Short checks on the same computer
 
-Run `python3 scripts/relay.py "$pair" changes` for open work and active watches. Each reader keeps its own cursor for this pair. If it returns 12, the next read is `python3 scripts/relay.py "$pair" changes --since 12`. You get each changed ID's latest revision, status and time, including holds and closures. Use `show` for details and `audit --brief` for outstanding work, including old claims and pending pauses. Save the cursor after handling the list. Repeat the old read after an interruption. Start without `--since` if the database changes. Check pending work, holds and deadlines even on an empty read.
+Run `python3 scripts/relay.py "$pair" changes` for open work and active watches. Each reader saves its own cursor after processing. For cursor 12, use `python3 scripts/relay.py "$pair" changes --since 12`. You get each changed ID's latest state, including holds and closures. Use `show` for details. Repeat interrupted reads. Omit `--since` after a database change. Check pending work, holds and deadlines even on an empty read.
 
-For an ongoing watch, register the first expected check before relying on it. Use a fresh ID for each assignment version. Times below are illustrative. Replace them with future UTC times.
+Register the next check before relying on a watch. Give each assignment version a fresh ID. For this example, use a time three hours from now.
 
 ```sh
-python3 scripts/relay.py "$pair" watch F1-v1 0 start --next 2027-01-05T12:00Z --grace 45
+next=$(python3 -c 'from datetime import datetime, timedelta, timezone; print((datetime.now(timezone.utc) + timedelta(hours=3)).strftime("%Y-%m-%dT%H:%MZ"))')
+python3 scripts/relay.py "$pair" watch F1-v1 0 start --next "$next" --grace 45
 python3 scripts/relay.py "$pair" watch F1-v1 1 failed
 python3 scripts/relay.py "$pair" changes
-python3 scripts/relay.py "$pair" watch F1-v1 2 ok --next 2027-01-05T15:00Z
+python3 scripts/relay.py "$pair" watch F1-v1 2 ok --next "$next"
 ```
 
 Read `watch F1-v1` before checking the source. Use that revision to report the result immediately. A failed check preserves the previous success and deadline. Record `ok` only after a fresh source check. On conflict, read the current record and reconcile before proceeding. Never replay an old result against a newer revision.
 
-An incremental read shows watch state changes, including recovery (`ok`) and retirement (`end`). Repeated on-time successes stay quiet. Each read flags failed or overdue checks even when the cursor hasn't moved. Apply the failure policy once per incident. An unexpected retirement needs checking in the acting app. The relay can't wake the app or stop a real watch. After the watch has stopped there, retire its record with `watch F1-v1 3 end` using the current revision.
+Each read flags failed or overdue checks. Once late, `issue` becomes `overdue` even when the last `state` was `failed`. Changes include recovery (`ok`) and retirement (`end`). Routine successes stay quiet. Check unexpected retirements in the acting app. The relay can't wake an app or stop a watch. After stopping it there, use `watch F1-v1 3 end` with the current revision.
 
 Run `python3 -B -m unittest discover -s tests` for the local checks. The tests were run on Python 3.12.3 and 3.13.16.
