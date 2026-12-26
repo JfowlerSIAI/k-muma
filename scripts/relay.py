@@ -33,6 +33,9 @@ def arguments():
     actions.add_parser("inbox", help="list pending notes without consuming them").add_argument(
         "role", choices=("prime", "peer")
     )
+    actions.add_parser("changes", help="show the latest state of changed IDs, without note text").add_argument(
+        "--since", type=int, default=0, help="last cursor handled for this pair (default: start from zero)"
+    )
     actions.add_parser("audit", help="list all unfinished items, including claimed and held work")
     actions.add_parser("prune", help="clear note bodies 7 days after closure, keeping retired IDs")
     for action, help_text in (
@@ -69,7 +72,28 @@ def arguments():
     return args
 
 
+def changes(db, since):
+    # Set up on first use, including notes from older relay versions. Keep one
+    # position per ID. Timestamps can tie and pruning does not change a revision.
+    db.execute("BEGIN IMMEDIATE")
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='positions'").fetchone():
+        db.execute("CREATE TABLE positions (seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT UNIQUE)")
+        db.execute("INSERT INTO positions(id) SELECT id FROM notes ORDER BY id")
+        for name, event in (("added", "INSERT"), ("updated", "UPDATE OF rev")):
+            db.execute(f"""CREATE TRIGGER {name} AFTER {event} ON notes BEGIN
+                INSERT OR REPLACE INTO positions(id) VALUES (NEW.id);
+            END""")
+    cursor = db.execute("SELECT COALESCE(MAX(seq), 0) FROM positions").fetchone()[0]
+    if not 0 <= since <= cursor:
+        raise ValueError("invalid cursor for this pair, read changes from zero")
+    rows = db.execute("""SELECT notes.id, rev, status FROM positions JOIN notes USING (id)
+        WHERE seq > ? ORDER BY seq""", (since,))
+    return {"cursor": cursor, "changes": [dict(row) for row in rows]}
+
+
 def exchange(db, a):
+    if a.action == "changes":
+        return changes(db, a.since)
     if a.action == "audit":
         return [dict(row) for row in db.execute("SELECT * FROM notes WHERE status != 'closed' ORDER BY updated_utc, id")]
     if a.action == "inbox":

@@ -33,6 +33,29 @@ class RelayTest(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         self.assertEqual(result.stdout, "")
 
+    def test_changes_are_compact_repeatable_and_local_to_each_reader(self):
+        self.call("request", "A", "private brief")
+        first = self.call("changes")
+        self.assertEqual(first["changes"], [{"id": "A", "rev": 1, "status": "open"}])
+        after = ("changes", "--since", first["cursor"])
+        self.call("request", "A", "private brief")
+        self.assertEqual(self.call(*after), dict(first, changes=[]))
+        self.call("take", "A", 1, "worker")
+        self.call("offer", "B", "private update")
+        self.call("hold", "A", 2)
+        next_read = self.call(*after)
+        self.assertEqual(next_read["changes"], [
+            {"id": "B", "rev": 1, "status": "replied"},
+            {"id": "A", "rev": 3, "status": "pausing"},
+        ])
+        self.assertEqual(self.call(*after), next_read)
+        self.assertEqual(self.call("inbox", "peer")[0]["status"], "pausing")
+        self.call("close", "B", 1)
+        closed = self.call("changes", "--since", next_read["cursor"])
+        self.assertEqual(closed["changes"], [{"id": "B", "rev": 2, "status": "closed"}])
+        self.reject("changes", "--since", closed["cursor"] + 1)
+        self.reject("changes", "--since", -1)
+
     def test_retries_and_closed_id(self):
         note = self.call("request", "T17", "check train")
         self.assertEqual(note["rev"], 1)
