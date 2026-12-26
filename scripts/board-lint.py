@@ -9,10 +9,12 @@ Checks every .md card (except the board index and the card template) for:
   - Summary present and non-empty
   - Effort in S/M/L/XL and Intelligence in High/Medium/Low when present
   - Blocked reason present when Status is Blocked on Human or Waiting
+  - verification stamps and YYYY-MM-DD dates on cards in the human lane
 Exit code 0 when clean, 1 when any card fails.
 """
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 STATUSES = {
@@ -42,6 +44,27 @@ def parse_frontmatter(text):
     return fields
 
 
+def check_agenda(fields, problems):
+    source = fields.get("Verified against", "").strip("\"' ").lower()
+    if source in ("", "~", "null", "[]", "{}") or source.startswith("#"):
+        problems.append("Verified against needs the source checked")
+    for key in ("Verified", "Deferred until", "Do by", "Last update"):
+        raw = fields.get(key, "").split(" #", 1)[0].strip()
+        if not raw and key != "Verified":
+            continue
+        if len(raw) >= 2 and raw[0] in "\"'" and raw[0] == raw[-1]:
+            raw = raw[1:-1]
+        try:
+            day = date.fromisoformat(raw)
+            if day.isoformat() != raw:
+                raise ValueError
+        except ValueError:
+            problems.append(f"{key} needs a date in YYYY-MM-DD format")
+        else:
+            if key == "Verified" and day > date.today():
+                problems.append("Verified cannot be in the future")
+
+
 def lint(path):
     fields = parse_frontmatter(path.read_text(encoding="utf-8"))
     if fields is None:
@@ -62,6 +85,8 @@ def lint(path):
         problems.append(f"Intelligence {intel!r} is not High/Medium/Low")
     if status in ("Blocked on Human", "Waiting") and not fields.get("Blocked reason"):
         problems.append(f"{status} card has no Blocked reason")
+    if status in ("Blocked on Human", "Human to do"):
+        check_agenda(fields, problems)
     return problems
 
 

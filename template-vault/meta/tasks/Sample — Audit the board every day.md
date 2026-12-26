@@ -15,6 +15,7 @@ Last update: 2026-01-05
 
 ## The audit checks every open card
 
+- Review **Needs verification** in AGENDA and run the board linter. Check flagged dates and sources before asking the human to act.
 - Status matches reality.
 - Owner, Priority, Summary, Effort, and Intelligence match the work.
 - For claims with no progress in 24 hours, check what happened and whether the worker stopped. Return work to Ready only when safe to retry.

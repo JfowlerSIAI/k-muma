@@ -7,24 +7,28 @@ filters:
     - or:
         - Status == "Blocked on Human"
         - Status == "Human to do"
+formulas:
+  dated: 'note["Deferred until"].isType("date") && note["Deferred until"].toString().length == 10'
+  later: 'formula.dated && note["Deferred until"] > today()'
+  verified: >-
+    Verified.isType("date") && Verified.toString().length == 10 && Verified <= today() &&
+    note["Verified against"] != null && !note["Verified against"].toString().trim().isEmpty()
+  Check: >-
+    if(note["Deferred until"] != null && !formula.dated, "Check deferral date",
+    if(!formula.verified, "Needs verification",
+    if(formula.dated && !formula.later && Verified < note["Deferred until"], "Recheck source", "")))
 views:
   - type: kanban
     name: Human agenda
     filters:
       and:
-        - or:
-            - note["Deferred until"].isEmpty()
-            - date(note["Deferred until"]) <= today()
-        - '!note["Verified"].isEmpty()'
-        - '!note["Verified against"].isEmpty()'
+        - '!formula.later'
     groupBy:
       property: Status
       direction: ASC
-    groupOrder:
-      - Blocked on Human
-      - Human to do
     order:
       - file.name
+      - formula.Check
       - Summary
       - Blocked reason
       - Priority
@@ -37,14 +41,12 @@ views:
   - type: table
     name: Needs verification
     filters:
-      or:
-        - note["Verified"].isEmpty()
-        - note["Verified against"].isEmpty()
+      and:
+        - '!formula.Check.isEmpty()'
     order:
       - file.name
-      - Status
+      - formula.Check
       - Owner
-      - Summary
       - Verified
       - Verified against
       - Deferred until
@@ -52,8 +54,7 @@ views:
     name: Deferred
     filters:
       and:
-        - '!note["Deferred until"].isEmpty()'
-        - date(note["Deferred until"]) > today()
+        - formula.later
     order:
       - file.name
       - Deferred until
