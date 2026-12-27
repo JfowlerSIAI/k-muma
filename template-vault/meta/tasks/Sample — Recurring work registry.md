@@ -28,11 +28,11 @@ One assistant can cover all four roles. If duties differ, name them here. Whoeve
 |---|---|---|---|---|
 | F1 v1, check fares | Planner | Researcher | Planner | Researcher alerts directly if an agreed fare expires before the brief. |
 
-Name where the auditor can check the latest result. Record every check there with the time, outcome, last successful source check and next expected check. The auditor tracks when the report arrived. Link the record once. If nobody else can read it, mark coverage unverified and keep the fallback with the watcher.
+List source checks and partner updates separately. Link the status line once. If a successful check finds no change, update just the times there. Keep the last successful source check through failures. Track report time separately. If the auditor can't read it, mark coverage unverified and keep the fallback with the watcher.
 
-| Watch | Expected | Grace | Record | If late or failed |
-|---|---|---|---|---|
-| F1 v1 | 09:00 and 15:00 UTC | 30 min | Researcher's outgoing note, F1 | Researcher retries once. Planner flags a continuing gap once. Keep airline alerts on. |
+| Watch | Source check | Grace | Partner check-in | Record | If late or failed |
+|---|---|---|---|---|---|
+| F1 v1 | Mondays 09:00 UTC | 30 min | Planner's 10:00 UTC morning brief | Researcher's F1 status line | Researcher retries once. Planner flags a continuing gap once. Keep airline alerts on. |
 
 List the prime, coordinated jobs, writer, existing plan per allowance and reset. Record the audit deadline, backup, how to notify the person and any fallback batch with its worker, limit and expiry. The backup reports a missed audit once per outage. Keep private permissions in each app.
 

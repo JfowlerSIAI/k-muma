@@ -117,7 +117,9 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(recovered["watches"][0]["state"], "ok")
         self.assertIsNone(recovered["watches"][0]["issue"])
         self.call("watch", "F1-v1", 4, "ok", "--next", "2099-01-02T12:00Z")
-        self.assertEqual(self.call("changes", "--since", recovered["cursor"])["watches"], [])
+        self.assertEqual(self.call("watch", "F1-v1")["next_utc"], "2099-01-02 12:00:00")
+        self.assertEqual(self.call("changes", "--since", recovered["cursor"]),
+                         {"cursor": recovered["cursor"], "changes": [], "watches": []})
         self.call("watch", "F1-v1", 5, "end")
         ended = self.call("changes", "--since", recovered["cursor"])
         self.assertEqual(ended["watches"][0]["state"], "end")
@@ -312,6 +314,8 @@ class RelayTest(unittest.TestCase):
     def test_prune_retires_only_old_closed_notes(self):
         for key in ("old", "new", "active"):
             self.call("request", key, "check")
+            if key == "old":
+                saved = self.call("changes")["cursor"]
             self.call("take", key, 1, "run-" + key)
             if key != "active":
                 self.call("reply", key, 2, "run-" + key, "ok")
@@ -321,8 +325,13 @@ class RelayTest(unittest.TestCase):
             db.execute("UPDATE notes SET updated_utc = datetime('now', '-7 days') WHERE id != 'new'")
             db.execute("UPDATE notes SET updated_utc = datetime('now', '-6 days') WHERE id = 'new'")
         db.close()
+        interrupted = self.call("changes", "--since", saved)
         self.assertEqual(self.call("prune"), {"pruned": 1})
         self.assertEqual(self.call("prune"), {"pruned": 0})
+        replay = self.call("changes", "--since", saved)
+        self.assertEqual(replay, interrupted)
+        self.assertIn(("old", "closed"), [(n["id"], n["status"]) for n in replay["changes"]])
+        self.assertEqual(self.call("changes", "--since", replay["cursor"])["changes"], [])
         old = self.call("show", "old")
         self.assertEqual(old["status"], "closed")
         self.assertTrue(all(old[key] is None for key in ("request", "reply", "run_id")))
